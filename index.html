@@ -1,113 +1,4225 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Server2025 by @devenciiGG</title>
-    <link rel="icon" type="image/png" href="dev-web.ico">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Windows Server 2025 & Client Lab Simulator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='5' fill='%230f172a'/%3E%3Cellipse cx='12' cy='6.5' rx='7' ry='2.8' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpath d='M5 6.5v5.5c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V6.5' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpath d='M5 12v5.5c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V12' stroke='%2338bdf8' stroke-width='2'/%3E%3C/svg%3E">
+  <style>
+    /* ==================== GLOBAL RESET & BASE ==================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    code, pre, .mono {
+      font-family: 'Cascadia Code', 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+    }
+
+    /* ==================== PRE-LOGIN TECHNICAL HOMEPAGE ==================== */
+    #mode-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+
+    .home-sheet {
+      width: 100%;
+      max-width: 920px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 20px 38px -12px rgba(15, 23, 42, 0.12);
+      padding: 2rem 2.25rem;
+    }
+
+    .home-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.35rem;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 1.75rem;
+    }
+
+    .home-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #475569;
+      margin: 0 0 0.35rem 0;
+    }
+
+    .home-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .home-sub {
+      font-size: 0.92rem;
+      color: #64748b;
+      margin: 0.25rem 0 0 0;
+    }
+
+    .home-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    @media (max-width: 780px) {
+      .tile-grid {
+        grid-template-columns: 1fr;
+      }
+      .home-sheet {
+        padding: 1.4rem;
+      }
+    }
+
+    .mode-tile {
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 1.35rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.15rem;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mode-tile:hover {
+      border-color: #0f172a;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -8px rgba(15, 23, 42, 0.14);
+    }
+
+    .tile-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .tile-code {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .tile-count {
+      font-size: 0.74rem;
+      color: #64748b;
+    }
+
+    .tile-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 0.45rem 0;
+    }
+
+    .tile-desc {
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #475569;
+      margin: 0;
+    }
+
+    .tile-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.85rem;
+      border-top: 1px solid #f1f5f9;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .mode-tile:hover .tile-arrow {
+      transform: translateX(3px);
+    }
+
+    .tile-arrow {
+      transition: transform 0.15s ease;
+    }
+
+    .home-footer {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    /* ==================== TOP OS TAB BAR & GUIDE CALLOUT ==================== */
+    #hd {
+      height: 40px;
+      flex: none;
+      background: #18181b;
+      border-bottom: 1px solid #27272a;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 10px;
+      gap: 4px;
+      z-index: 40;
+    }
+
+    .tab {
+      height: 32px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: #a1a1aa;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab:hover {
+      color: #f4f4f5;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab.on {
+      background: #09090b;
+      color: #ffffff;
+      border-color: #27272a;
+    }
+
+    .tab i {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: inline-block;
+      flex: none;
+    }
+
+    .hd-right {
+      margin-left: auto;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @keyframes calloutPulse {
+      0%, 100% { opacity: 0; transform: translateX(4px); }
+      20%, 80% { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes nudgeRight {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(4px); }
+    }
+
+    .guide-callout {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #38bdf8;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+      animation: calloutPulse 3.6s ease-in-out infinite;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .guide-callout svg {
+      width: 14px;
+      height: 14px;
+      animation: nudgeRight 0.9s ease-in-out infinite;
+    }
+
+    .header-guide-pill {
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #3f3f46;
+      background: #27272a;
+      color: #e4e4e7;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .header-guide-pill:hover {
+      background: #3f3f46;
+      color: #ffffff;
+    }
+
+    .header-guide-pill.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    #mn {
+      width: 32px;
+      height: 30px;
+      border: 1px solid #3f3f46;
+      background: #27272a;
+      border-radius: 6px;
+      display: grid;
+      align-content: center;
+      gap: 4px;
+      padding: 0 7px;
+      cursor: pointer;
+    }
+
+    #mn:hover {
+      background: #3f3f46;
+    }
+
+    #mn b {
+      height: 2px;
+      background: #f4f4f5;
+      display: block;
+      border-radius: 1px;
+    }
+
+    /* ==================== MAIN VIEWPORT ==================== */
+    #main {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+      background: #09090b;
+    }
+
+    .pg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==================== WINDOWS SERVER 2025 TERMINAL ==================== */
+    #win {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #0c0c0c;
+    }
+
+    #ti {
+      height: 26px;
+      flex: none;
+      background: #18181b;
+      border-bottom: 1px solid #27272a;
+      color: #d4d4d8;
+      font: 11.5px 'Cascadia Code', Consolas, monospace;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+    }
+
+    #term {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 36px;
+      font: 14.5px/1.42 'Cascadia Code', 'Cascadia Mono', Consolas, monospace;
+      color: #e4e4e7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: text;
+    }
+
+    #out {
+      margin: 0;
+      font: inherit;
+      line-height: inherit;
+      white-space: pre-wrap;
+    }
+
+    #row {
+      display: flex;
+      align-items: flex-start;
+      margin: 0;
+      padding: 0;
+      font: inherit;
+      line-height: inherit;
+    }
+
+    #pr {
+      white-space: pre;
+      flex: none;
+      color: #e4e4e7;
+      font: inherit;
+      line-height: inherit;
+    }
+
+    #in-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 2ch;
+      display: flex;
+      align-items: flex-start;
+      font: inherit;
+      line-height: inherit;
+    }
+
+    #syntax {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      pointer-events: none;
+      font: inherit;
+      line-height: inherit;
+    }
+
+    #row.ps-mode #syntax {
+      display: block;
+    }
+
+    #in {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #e4e4e7;
+      font: inherit;
+      line-height: inherit;
+      caret-color: #f8fafc;
+      display: block;
+    }
+
+    #in[readonly] {
+      caret-color: transparent;
+      cursor: default;
+    }
+
+    #row.ps-mode #in {
+      position: relative;
+      z-index: 1;
+      color: transparent;
+      caret-color: #f8fafc;
+    }
+
+    #row.ps-mode #in::selection {
+      background: #cbd5e1;
+      color: #09090b;
+    }
+
+    .ps-default  { color: #e2e8f0; }
+    .ps-cmd      { color: #facc15; }
+    .ps-param    { color: #94a3b8; }
+    .ps-string   { color: #22d3ee; }
+    .ps-variable { color: #4ade80; }
+    .ps-number   { color: #f472b6; }
+    .ps-keyword  { color: #c084fc; }
+    .ps-comment  { color: #64748b; font-style: italic; }
+
+    .sc-line {
+      display: inline-block;
+      border-radius: 3px;
+      padding: 0 5px;
+      margin-left: -5px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sc-line.guide-highlight {
+      background: rgba(56, 189, 248, 0.22);
+      color: #ffffff;
+      box-shadow: inset 3px 0 0 #38bdf8;
+    }
+
+    /* Server Date/Time GUI Modal */
+    #srv-gui-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .win-dlg {
+      width: 390px;
+      max-width: 94vw;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .win-dlg-head {
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .win-dlg-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .win-dlg-body select,
+    .win-dlg-body input {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font: inherit;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .win-dlg-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 8px;
+    }
+
+    .win-btn {
+      padding: 6px 16px;
+      border-radius: 5px;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      color: #0f172a;
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .win-btn.primary {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    /* ==================== WINDOWS 11 CLIENT DESKTOP ==================== */
+    #cli {
+      background: radial-gradient(circle at 28% 22%, #2563eb 0%, #1d4ed8 32%, #0f172a 85%);
+      overflow: hidden;
+    }
+
+    .w11-bloom {
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.35), transparent 70%);
+      top: 12%;
+      left: 35%;
+      pointer-events: none;
+    }
+
+    .w11-icons {
+      position: relative;
+      z-index: 2;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 118px;
+    }
+
+    .w11-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #ffffff;
+      font: inherit;
+      font-size: 11.5px;
+      text-align: center;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .w11-icon:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .w11-icon-glyph {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Windows 11 Centered Taskbar */
+    #w11-taskbar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46px;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+      z-index: 25;
+    }
+
+    .w11-tb-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .w11-tb-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #f8fafc;
+      font: inherit;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .w11-tb-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .win11-logo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      width: 15px;
+      height: 15px;
+    }
+
+    .win11-logo i {
+      background: #38bdf8;
+      border-radius: 1px;
+      display: block;
+    }
+
+    .w11-tray {
+      position: absolute;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: #e2e8f0;
+      text-align: right;
+    }
+
+    .w11-net-badge {
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+    }
+
+    .w11-net-badge.ok {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+
+    .w11-user-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: #7dd3fc;
+    }
+
+    /* Windows 11 Start Menu */
+    #w11-start {
+      position: absolute;
+      bottom: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 360px;
+      max-width: 94vw;
+      background: rgba(24, 24, 27, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    .start-body {
+      padding: 16px;
+    }
+
+    .start-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+
+    .start-apps {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .start-app-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: #f8fafc;
+      font: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .start-app-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .start-footer {
+      background: rgba(9, 9, 11, 0.7);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .signout-btn {
+      background: #dc2626;
+      border: none;
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .signout-btn:hover {
+      background: #b91c1c;
+    }
+
+    /* Windows 11 Lock / Sign-In Screen */
+    #w11-lock {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      background: rgba(9, 13, 24, 0.9);
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .lock-card {
+      width: 375px;
+      max-width: 94vw;
+      background: rgba(24, 24, 27, 0.96);
+      border: 1px solid #3f3f46;
+      border-radius: 14px;
+      padding: 1.75rem;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .lock-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .lock-card h3 {
+      margin: 0 0 6px 0;
+      font-size: 1.15rem;
+    }
+
+    .lock-card p {
+      margin: 0 0 14px 0;
+      font-size: 12.5px;
+      color: #a1a1aa;
+    }
+
+    .lock-field {
+      width: 100%;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      border-radius: 7px;
+      border: 1px solid #3f3f46;
+      background: #09090b;
+      color: #f8fafc;
+      font: inherit;
+    }
+
+    .lock-submit {
+      width: 100%;
+      padding: 9px;
+      border-radius: 7px;
+      border: none;
+      background: #0284c7;
+      color: #ffffff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lock-submit:hover {
+      background: #0369a1;
+    }
+
+    .quick-accounts {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #27272a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .acct-chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid #3f3f46;
+      background: #18181b;
+      color: #d4d4d8;
+      cursor: pointer;
+    }
+
+    .acct-chip:hover {
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    /* Windows 11 App Windows */
+    .w11-win {
+      position: absolute;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 15;
+      max-width: calc(100% - 16px);
+      max-height: calc(100% - 58px);
+    }
+
+    .w11-win-bar {
+      height: 34px;
+      flex: none;
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 0 10px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: move;
+      user-select: none;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .w11-win-close {
+      width: 26px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      border-radius: 5px;
+      cursor: pointer;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .w11-win-close:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .w11-win-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+    }
+
+    /* Client CMD Window */
+    .cli-cmd {
+      flex: 1;
+      background: #0c0c0c;
+      color: #e4e4e7;
+      padding: 10px 12px;
+      font: 13.5px/1.4 'Cascadia Code', Consolas, monospace;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .cli-cmd-row {
+      display: flex;
+      align-items: baseline;
+    }
+
+    .cli-cmd-in {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #e4e4e7;
+      font: inherit;
+      padding: 0 0 0 6px;
+    }
+
+    /* Client Control Panel IPv4 & sysdm.cpl Forms */
+    .cp-form {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .cp-row {
+      display: grid;
+      grid-template-columns: 155px 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cp-row input {
+      padding: 6px 9px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font: 13px 'Cascadia Code', Consolas, monospace;
+    }
+
+    /* Client File Explorer with Windows 11 Green Redirected Folder + Sync Badge */
+    .exp-wrap {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .exp-nav {
+      width: 185px;
+      background: #f8fafc;
+      border-right: 1px solid #e2e8f0;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .exp-nav-btn {
+      text-align: left;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #1e293b;
+      font: inherit;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .exp-nav-btn:hover,
+    .exp-nav-btn.active {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 600;
+    }
+
+    .exp-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #ffffff;
+    }
+
+    .exp-addr {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      gap: 6px;
+      background: #ffffff;
+    }
+
+    .exp-addr input {
+      flex: 1;
+      padding: 5px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font: 12.5px 'Cascadia Code', Consolas, monospace;
+    }
+
+    .exp-toolbar {
+      padding: 6px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .exp-tool-btn {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .exp-tool-btn:hover {
+      border-color: #0284c7;
+      color: #0284c7;
+    }
+
+    .exp-files {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .exp-section-hdr {
+      width: 100%;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-top: 4px;
+    }
+
+    .exp-file-card {
+      width: 136px;
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .exp-file-card:hover {
+      border-color: #38bdf8;
+      background: #f0f9ff;
+    }
+
+    .exp-file-card .ico-box {
+      width: 44px;
+      height: 40px;
+      margin: 0 auto 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .exp-file-card .lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .exp-file-card .sub-lbl {
+      display: block;
+      font-size: 10.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    /* ==================== SLIDE-OUT LAB MENU ==================== */
+    #sp {
+      position: fixed;
+      top: 40px;
+      right: 0;
+      bottom: 0;
+      width: 315px;
+      max-width: 92vw;
+      background: #18181b;
+      border-left: 1px solid #27272a;
+      padding: 18px;
+      transform: translateX(100%);
+      transition: transform 0.2s ease;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: -12px 0 32px rgba(0, 0, 0, 0.5);
+    }
+
+    #sp.open {
+      transform: translateX(0);
+    }
+
+    .sp-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sp-card {
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .sp-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #f4f4f5;
+    }
+
+    .sp-check-row input {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .sp-help {
+      margin: 8px 0 0 26px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #a1a1aa;
+    }
+
+    .sp-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 7px;
+      border: 1px solid #3f3f46;
+      background: #27272a;
+      color: #f4f4f5;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .sp-btn:hover {
+      background: #3f3f46;
+    }
+
+    .sp-btn.danger {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    /* ==================== DRAGGABLE FLOATING OBJECTIVE TRACKER ==================== */
+    #objective-note {
+      position: fixed;
+      top: 52px;
+      right: 16px;
+      width: 300px;
+      max-width: calc(100vw - 24px);
+      background: rgba(24, 24, 27, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      z-index: 45;
+      overflow: hidden;
+    }
+
+    #obj-header {
+      background: #27272a;
+      border-bottom: 1px solid #3f3f46;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #obj-header:active {
+      cursor: grabbing;
+    }
+
+    .obj-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+    }
+
+    .obj-progress-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: #d4d4d8;
+      background: #18181b;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid #3f3f46;
+    }
+
+    .obj-body {
+      padding: 11px 13px;
+    }
+
+    #obj-step-title {
+      margin: 0 0 5px 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    #obj-step-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #a1a1aa;
+    }
+
+    .obj-bar-track {
+      height: 3px;
+      background: #27272a;
+      margin-top: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #obj-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #38bdf8;
+      transition: width 0.25s ease;
+    }
+
+    /* ==================== INTERACTIVE VIRTUAL CURSOR POINTER ==================== */
+    #virtual-cursor {
+      position: fixed;
+      top: 120px;
+      left: 120px;
+      z-index: 95;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1), left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pointerBob {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-4px, -4px); }
+    }
+
+    .cursor-arrow-svg {
+      width: 26px;
+      height: 26px;
+      flex: none;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+      animation: pointerBob 1.1s ease-in-out infinite;
+    }
+
+    .cursor-bubble {
+      margin-top: 14px;
+      max-width: 270px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1.5px solid #38bdf8;
+      border-radius: 8px;
+      padding: 8px 11px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .cursor-bubble-tag {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+      margin-bottom: 2px;
+    }
+
+    .author-tag {
+      position: fixed;
+      bottom: 52px;
+      right: 16px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+      z-index: 20;
+    }
+  </style>
 </head>
-
 <body>
-    <div id="hd"><button class="tab on" id="t0"><i></i><span>Windows Server 2025</span></button><button class="tab"
-            id="t1"><i style="background:#4fb3ff"></i><span>Windows 10 Client</span></button><button id="mn"
-            aria-label="Menu"><b></b><b></b><b></b></button></div>
-    <div id="main">
-        <div class="pg" id="srv">
-            <div id="win">
-                <div id="ti"></div>
-                <div id="term">
-                    <pre id="out"></pre>
-                    <div id="row"><span id="pr"></span><span id="in-wrap"><span id="syntax"></span><input id="in"
-                                autocomplete="off" spellcheck="false" autocapitalize="off"></span></div>
-                </div>
-            </div>
-            <div class="watermark">@devenciiGG</div>
+
+  <!-- ==================== PRE-LOGIN ACTIVITY SELECTOR ==================== -->
+  <div id="mode-overlay">
+    <div class="home-sheet">
+      <div class="home-header">
+        <div>
+          <p class="home-kicker">Windows Server 2025 Core &amp; Windows 11 Simulator</p>
+          <h1 class="home-title">Which activity do you want to perform?</h1>
+          <p class="home-sub">Select a lab track below before booting into Windows Server 2025 Datacenter.</p>
         </div>
-        <div class="pg" id="cli" hidden>
-            <div class="ic" style="top:14px" data-a="ccmd"><u>&gt;_</u>Command Prompt</div>
-            <div class="ic" style="top:100px" data-a="edge"><u>🌐</u>Microsoft Edge</div>
-            <div class="ic" style="top:186px" data-a="expl"><u>📁</u>File Explorer</div>
-            <div id="sm" hidden>
-                <div data-a="ccmd">Command Prompt</div>
-                <div data-a="edge">Microsoft Edge</div>
-                <div data-a="expl">File Explorer</div>
+        <span class="home-badge mono">100% Offline • State Saved</span>
+      </div>
+
+      <div class="tile-grid">
+        <button class="mode-tile" onclick="selectActivityMode('act1')">
+          <div>
+            <div class="tile-top-row">
+              <span class="tile-code mono">TRACK 01</span>
+              <span class="tile-count">9 Milestones</span>
             </div>
-            <div id="tb"><button id="sb" aria-label="Start"><i></i><i></i><i></i><i></i></button>
-                <div id="ck"></div>
+            <h2 class="tile-name">Activity 1</h2>
+            <p class="tile-desc">Server Core initial setup (<code class="mono">sconfig</code>), local admin <code class="mono">SysAd</code>, AD DS forest (<code class="mono">parreno.com</code>), IIS web server, SMB share, and client domain join.</p>
+          </div>
+          <div class="tile-action">
+            <span>Start Activity 1</span>
+            <span class="tile-arrow">&rarr;</span>
+          </div>
+        </button>
+
+        <button class="mode-tile" onclick="selectActivityMode('act2')">
+          <div>
+            <div class="tile-top-row">
+              <span class="tile-code mono">TRACK 02</span>
+              <span class="tile-count">8 Milestones</span>
             </div>
-            <div class="watermark client-watermark">@devenciiGG</div>
-        </div>
+            <h2 class="tile-name">Activity 2</h2>
+            <p class="tile-desc">Admin &amp; Staff OUs, domain users (<code class="mono">Admin1</code>, <code class="mono">Staff1</code>), hidden shares, NTFS <code class="mono">icacls --%</code> ACLs, <code class="mono">setup-gpo.ps1</code>, and client Z: / folder redirection tests.</p>
+          </div>
+          <div class="tile-action">
+            <span>Start Activity 2</span>
+            <span class="tile-arrow">&rarr;</span>
+          </div>
+        </button>
+
+        <button class="mode-tile" onclick="selectActivityMode('exam')">
+          <div>
+            <div class="tile-top-row">
+              <span class="tile-code mono">FULL FLOW</span>
+              <span class="tile-count">17 Milestones</span>
+            </div>
+            <h2 class="tile-name">Mixed (Exam Practice)</h2>
+            <p class="tile-desc">Complete end-to-end practical exam flow combining Activity 1 from a fresh server straight through Activity 2 GPO deployment and verification.</p>
+          </div>
+          <div class="tile-action">
+            <span>Start Exam Practice</span>
+            <span class="tile-arrow">&rarr;</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="home-footer">
+        <span>Strict 1:1 command &amp; prerequisite validation • Out-of-order initial setup credit enabled</span>
+        <span>@devencii.cd</span>
+      </div>
     </div>
-    <aside id="sp">
-        <h3>Lab options</h3><button onclick="resetLab()">Reset lab (fresh server)</button>
-        <div style="margin-bottom:10px; display:flex; gap:5px;">
-            <button onclick="startTracker(1)" style="width:auto; flex:1; padding:6px 10px; font-size:12px;">Track
-                Activity 1</button>
-            <button onclick="startTracker(2)" style="width:auto; flex:1; padding:6px 10px; font-size:12px;">Track
-                Activity 2</button>
+  </div>
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header id="hd">
+    <button class="tab on" id="t0" onclick="switchTab(0)">
+      <i style="background:#38bdf8"></i>
+      <span id="t0-label">Windows Server 2025</span>
+    </button>
+    <button class="tab" id="t1" onclick="switchTab(1)">
+      <i style="background:#60a5fa"></i>
+      <span>Windows 11 Client</span>
+    </button>
+
+    <div class="hd-right">
+      <div id="guide-callout" class="guide-callout">
+        <span>Check interactive guiding</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+        </svg>
+      </div>
+
+      <button id="header-guide-pill" class="header-guide-pill" onclick="toggleInteractiveGuide()">
+        Interactive Guide: OFF
+      </button>
+
+      <button id="mn" aria-label="Menu" onclick="toggleSideMenu(event)">
+        <b></b><b></b><b></b>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN DUAL-OS WORKSPACE ==================== -->
+  <main id="main">
+    <!-- TAB 0: WINDOWS SERVER 2025 CORE -->
+    <section class="pg" id="srv">
+      <div id="win">
+        <div id="ti">
+          <span id="win-title-text">Windows Server 2025 Datacenter (Server Core)</span>
+          <span id="win-ip-badge" class="mono">IP: DHCP (192.168.54.10)</span>
         </div>
-        <p>Server tab: pick numbers in the menu. Option 15 opens PowerShell; type <b>sconfig</b> to go back. New commands
-            can prompt for required parameters. Misspelled commands and parameters show a suggested correction.</p>
-
-        <details id="cheat-details">
-            <summary>Command cheat sheet</summary>
-            <div id="pin-prompt" style="padding:10px 0;">
-                <p style="margin-top:0; color:#e8eaed;">Enter PIN to unlock:</p>
-                <input type="password" id="pin-input"
-                    style="width:100%; padding:6px; margin-bottom:8px; background:#1a1b1e; border:1px solid #444; color:#fff; border-radius:4px;">
-                <button onclick="unlockCheat()" style="width:auto; padding:4px 12px; margin-bottom:0;">Unlock</button>
-                <span id="pin-error" style="color:#ff5555; font-size:12px; display:none; margin-left:10px;">Incorrect
-                    PIN</span>
-            </div>
-            <pre id="cheat-content" style="display:none; margin-top:10px;">## Basic Setup (Activity 1)
-New-LocalUser -Name "SysAd" -FullName "System Administrator" -Description "Administrator of this Computer" -Password "P@ssw0rd01" -PasswordNeverExpires -AccountNeverExpires
-Net User SysAd
-Add-LocalGroupMember -Group "Administrators" -Member "SysAd"
-Install-WindowsFeature -name AD-Domain-Services -IncludeManagementTools
-Install-ADDSForest   (then answer the prompts)
-Install-WindowsFeature -name Web-Server -IncludeManagementTools
-Invoke-WebRequest http://localhost
-New-SmbShare -Name "mySharedFolder" -Path "C:\inetpub\wwwroot" -FullAccess "Everyone"
-
-## Activity 2: AD OUs, Users, and GPOs
-New-ADOrganizationalUnit -Name "Admin_OU" -Path "DC=srv,DC=world"
-New-ADOrganizationalUnit -Name "Staff_OU" -Path "DC=srv,DC=world"
-New-ADUser -Name "AdminUser" -Path "OU=Admin_OU,DC=srv,DC=world"
-New-ADUser -Name "StaffUser" -Path "OU=Staff_OU,DC=srv,DC=world"
-New-GPO -Name "Admin_GPO"
-New-GPO -Name "Staff_GPO"
-
-## Activity 2: Folder Redirection & Drive Mapping
-New-GPOFolderRedirection -Name "Admin_GPO" -Path "\\192.168.1.10\AdminData" -Access "Full"
-New-GPOFolderRedirection -Name "Staff_GPO" -Path "\\192.168.1.10\StaffData" -Access "Read"
-New-GPODriveMap -Name "Admin_GPO" -Drive "Z:" -Path "\\192.168.1.10\AdminData"
-New-GPODriveMap -Name "Staff_GPO" -Drive "Y:" -Path "\\192.168.1.10\StaffData"
-
-Extras: sconfig, hostname, ipconfig, whoami, Get-Date, Get-SmbShare, cls, exit
-
-Client ping needs: sconfig 4 → Enable server response to Ping.</pre>
-        </details>
-
-        <div
-            style="margin-top:30px; padding-top:15px; border-top:1px solid #444; text-align:center; color:#9aa0a6; font-size:12px;">
-            Created by <b style="color:#4fb3ff;">devenciiGG</b>
+        <div id="term" onclick="focusTerminal()">
+          <pre id="out"></pre>
+          <div id="row">
+            <span id="pr"></span>
+            <span id="in-wrap">
+              <span id="syntax"></span>
+              <input id="in" autocomplete="off" spellcheck="false" autocapitalize="off">
+            </span>
+          </div>
         </div>
-        <!-- Copyright © 2025. All rights reserved. @devenciiGG. -->
-    </aside>
+      </div>
 
-    <div id="tracker">
-        <div id="tracker-header">
-            <span id="tracker-title" style="font-weight:600; font-size:12px;">Task Tracker</span>
-            <span style="cursor:pointer; color:#9aa0a6;" onclick="closeTracker()">✕</span>
+      <!-- Server GUI Dialog Container (e.g., Date & Time / Notepad) -->
+      <div id="srv-gui-layer" class="hidden"></div>
+    </section>
+
+    <!-- TAB 1: WINDOWS 11 CLIENT -->
+    <section class="pg hidden" id="cli">
+      <div class="w11-bloom"></div>
+
+      <div class="w11-icons">
+        <button class="w11-icon" id="ico-cmd" onclick="openClientCmd()">
+          <span class="w11-icon-glyph mono">&gt;_</span>
+          <span>Command Prompt</span>
+        </button>
+        <button class="w11-icon" id="ico-net" onclick="openClientNetwork()">
+          <span class="w11-icon-glyph">🌐</span>
+          <span>Network &amp; IPv4</span>
+        </button>
+        <button class="w11-icon" id="ico-run" onclick="openClientRun()">
+          <span class="w11-icon-glyph">⚙️</span>
+          <span>Run (sysdm.cpl)</span>
+        </button>
+        <button class="w11-icon" id="ico-exp" onclick="openClientExplorer()">
+          <span class="w11-icon-glyph">📁</span>
+          <span>File Explorer</span>
+        </button>
+      </div>
+
+      <!-- Windows 11 Start Menu -->
+      <div id="w11-start" class="hidden">
+        <div class="start-body">
+          <div class="start-label">Pinned Apps</div>
+          <div class="start-apps">
+            <button class="start-app-btn" onclick="closeStartMenu(); openClientCmd()">
+              <span class="mono">&gt;_</span><span>Command Prompt</span>
+            </button>
+            <button class="start-app-btn" onclick="closeStartMenu(); openClientNetwork()">
+              <span>🌐</span><span>Network Settings</span>
+            </button>
+            <button class="start-app-btn" onclick="closeStartMenu(); openClientRun()">
+              <span>⚙️</span><span>Run (sysdm.cpl)</span>
+            </button>
+            <button class="start-app-btn" onclick="closeStartMenu(); openClientExplorer()">
+              <span>📁</span><span>File Explorer</span>
+            </button>
+          </div>
         </div>
-        <div id="tracker-body">
-            <ul id="tracker-list" style="margin:0; padding:0; list-style:none;"></ul>
+        <div class="start-footer">
+          <span id="start-user-label" style="font-size:12px; color:#e4e4e7;">User: DESKTOP-W11\student</span>
+          <button id="btn-signout" class="signout-btn" onclick="signOutClient()">Sign out</button>
         </div>
+      </div>
+
+      <!-- Windows 11 Lock / Sign-In Screen -->
+      <div id="w11-lock" class="hidden">
+        <div class="lock-card">
+          <div class="lock-avatar">👤</div>
+          <h3 id="lock-domain-title">Windows 11 Sign-In</h3>
+          <p id="lock-hint-text">Sign in with a local or domain account (e.g., PARRENO\SysAd, PARRENO\Admin1, PARRENO\Staff1).</p>
+          <input id="lock-user" class="lock-field" placeholder="Username (e.g., PARRENO\Admin1)">
+          <input id="lock-pass" type="password" class="lock-field" placeholder="Password">
+          <button class="lock-submit" onclick="submitClientLogin()">Sign in</button>
+          <div class="quick-accounts">
+            <button class="acct-chip" onclick="fillClientLogin('student', '')">Local: student</button>
+            <button class="acct-chip" onclick="fillClientLogin('PARRENO\\SysAd', 'Global_123')">PARRENO\SysAd</button>
+            <button class="acct-chip" onclick="fillClientLogin('PARRENO\\Admin1', '')">PARRENO\Admin1</button>
+            <button class="acct-chip" onclick="fillClientLogin('PARRENO\\Staff1', '')">PARRENO\Staff1</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Windows 11 Taskbar -->
+      <div id="w11-taskbar">
+        <div class="w11-tb-center">
+          <button class="w11-tb-btn" id="w11-start-btn" onclick="toggleStartMenu(event)" title="Start">
+            <span class="win11-logo"><i></i><i></i><i></i><i></i></span>
+            <span>Start</span>
+          </button>
+          <button class="w11-tb-btn" onclick="openClientCmd()">Command Prompt</button>
+          <button class="w11-tb-btn" onclick="openClientNetwork()">Network</button>
+          <button class="w11-tb-btn" onclick="openClientRun()">Run</button>
+          <button class="w11-tb-btn" onclick="openClientExplorer()">Explorer</button>
+        </div>
+        <div class="w11-tray">
+          <span id="w11-net-pill" class="w11-net-badge">WORKGROUP • 192.168.54.50</span>
+          <span id="w11-active-user" class="w11-user-pill">student</span>
+          <span id="w11-clock" class="mono">12:00 PM</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SLIDE-OUT LAB MENU ==================== -->
+  <aside id="sp">
+    <h3 class="sp-title">Lab Controls</h3>
+
+    <div class="sp-card">
+      <label class="sp-check-row">
+        <input type="checkbox" id="guide-checkbox" onchange="setInteractiveGuide(this.checked)">
+        <span id="guide-checkbox-label">Enable Interactive Guiding</span>
+      </label>
+      <p class="sp-help">Points a live arrow directly at the exact option, field, or button you need next without giving away code.</p>
     </div>
 
-   <script src="dev.js"></script>
+    <button class="sp-btn" onclick="switchActivityPrompt()">Switch Activity Track</button>
+    <button class="sp-btn danger" onclick="resetLab()">Reset Lab (Fresh Server &amp; Client)</button>
+  </aside>
+
+  <!-- ==================== DRAGGABLE FLOATING OBJECTIVE TRACKER ==================== -->
+  <div id="objective-note" class="hidden">
+    <div id="obj-header">
+      <span id="obj-track-label" class="obj-badge">ACTIVITY 1 • OBJECTIVE</span>
+      <span id="obj-step-count" class="obj-progress-pill mono">1 / 9</span>
+    </div>
+    <div class="obj-body">
+      <h4 id="obj-step-title">Initial Setup: Timezone (GMT +8)</h4>
+      <p id="obj-step-desc">In sconfig, open Date and Time (option 9) and set the timezone to (UTC+08:00).</p>
+      <div class="obj-bar-track">
+        <div id="obj-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INTERACTIVE VIRTUAL CURSOR POINTER ==================== -->
+  <div id="virtual-cursor" class="hidden">
+    <svg class="cursor-arrow-svg" viewBox="0 0 28 28" fill="none">
+      <path d="M4 3L23 13.5L14.5 16L11.5 24.5L4 3Z" fill="#ffffff" stroke="#09090b" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <div class="cursor-bubble">
+      <span id="cursor-tag" class="cursor-bubble-tag">Next Action</span>
+      <span id="cursor-msg">Select option 9 in sconfig.</span>
+    </div>
+  </div>
+
+  <div class="author-tag">@devencii.cd</div>
+
+  <script>
+    // ==================== DOM HELPERS & PERSISTENCE ====================
+    const $ = (sel) => document.querySelector(sel);
+    const STORAGE_KEY = 'sysad_sim_state_v4';
+
+    const DEFAULT_STATE = () => ({
+      name: 'WIN-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+      nameChanged: false,
+      dom: '',
+      wg: 'WORKGROUP',
+      pw: null,
+      rm: 1,
+      ping: 1,
+      upd: 'Download only',
+      rd: 0,
+      tele: 'Required',
+      dhcp: 1,
+      addr: '192.168.54.10',
+      mask: '255.255.255.0',
+      gw: '192.168.54.1',
+      dns: '',
+      tz: -480,
+      tzn: '(UTC-08:00) Pacific Time (US & Canada)',
+      off: 0,
+      users: {
+        Administrator: { en: 'True', d: 'Built-in account for administering the computer/domain', a: 1, f: '', pn: true, pw: '' }
+      },
+      adds: 0,
+      web: 0,
+      gpmc: 0,
+      fs: 0,
+      dc: 0,
+      iisChecked: 0,
+      indexEdited: 0,
+      shares: {},
+      dirs: ['C:\\inetpub\\wwwroot'],
+      ntfs: {
+        ownershipReset: false,
+        redirectedMain: false,
+        admin1: false,
+        staff1: false,
+        department: false
+      },
+      ous: [],
+      adUsers: {},
+      gpos: [],
+      gpLinks: [],
+      gpoConfigured: false,
+      gpoScriptSaved: false,
+      gpoScriptContent: '',
+      // Client state
+      cliIp: '192.168.54.50',
+      cliMask: '255.255.255.0',
+      cliGw: '192.168.54.1',
+      cliDns: '',
+      cliPingDone: false,
+      cliDomainJoined: false,
+      cliUser: 'student',
+      cliShareTested: false,
+      cliGpUpdatedAdmin: false,
+      cliAdminDeptTested: false,
+      cliGpUpdatedStaff: false,
+      cliStaffReadTested: false,
+      cliFolderRedirTested: false,
+      deptFiles: ['Welcome.txt'],
+      redirFiles: {
+        Admin1: { Documents: [], Desktop: [] },
+        Staff1: { Documents: [], Desktop: [] }
+      }
+    });
+
+    let S = DEFAULT_STATE();
+    let activityMode = null; // 'act1' | 'act2' | 'exam'
+    let guideEnabled = false;
+    let activeTab = 0;
+    let resetting = false;
+
+    function seedAct2Baseline() {
+      S.tz = 480;
+      S.tzn = '(UTC+08:00) Kuala Lumpur, Singapore, Manila (GMT +8)';
+      S.dhcp = 0;
+      S.addr = '192.168.54.10';
+      S.mask = '255.255.255.0';
+      S.gw = '192.168.54.1';
+      S.dns = '192.168.54.10';
+      S.rd = 1;
+      if (!S.nameChanged) {
+        S.name = 'DC01';
+        S.nameChanged = true;
+      }
+      S.pw = S.pw || 'Global_123';
+      S.users['SysAd'] = { en: 'True', d: 'System Administrator', a: 1, f: 'System Administrator', pn: true, pw: 'Global_123' };
+      S.adds = 1;
+      S.web = 1;
+      S.gpmc = 1;
+      S.fs = 1;
+      S.dc = 1;
+      S.dom = 'parreno.com';
+      S.shares['mysharedfolder'] = { name: 'mySharedFolder', path: 'C:\\inetpub\\wwwroot' };
+      S.cliIp = '192.168.54.11';
+      S.cliGw = '192.168.54.1';
+      S.cliDns = '192.168.54.10';
+      S.cliPingDone = true;
+      S.cliDomainJoined = true;
+    }
+
+    function saveLabState() {
+      if (resetting) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          S,
+          activityMode,
+          guideEnabled,
+          activeTab
+        }));
+      } catch (e) {}
+    }
+
+    function loadLabState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.activityMode) return false;
+        S = { ...DEFAULT_STATE(), ...parsed.S };
+        activityMode = parsed.activityMode;
+        guideEnabled = Boolean(parsed.guideEnabled);
+        activeTab = parsed.activeTab === 1 ? 1 : 0;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function resetLab() {
+      resetting = true;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      location.reload();
+    }
+
+    function switchActivityPrompt() {
+      $('#sp').classList.remove('open');
+      $('#mode-overlay').classList.remove('hidden');
+      $('#objective-note').classList.add('hidden');
+      $('#virtual-cursor').classList.add('hidden');
+    }
+
+    function selectActivityMode(modeKey) {
+      const switchingTrack = activityMode && activityMode !== modeKey;
+      activityMode = modeKey;
+      if (switchingTrack) {
+        S = DEFAULT_STATE();
+      }
+      if (modeKey === 'act2') {
+        seedAct2Baseline();
+      }
+
+      const labelMap = {
+        act1: 'Enable Interactive Guiding for Act 1',
+        act2: 'Enable Interactive Guiding for Act 2',
+        exam: 'Enable Interactive Guiding for Exam Practice'
+      };
+      $('#guide-checkbox-label').textContent = labelMap[modeKey] || 'Enable Interactive Guiding';
+      $('#guide-checkbox').checked = guideEnabled;
+
+      $('#mode-overlay').classList.add('hidden');
+      $('#objective-note').classList.remove('hidden');
+      saveLabState();
+
+      updateServerTitle();
+      updateClientUserUI();
+      switchTab(activeTab);
+
+      if (modeKey === 'act2') {
+        enterPowerShell();
+      } else {
+        bootServerFlow();
+      }
+      refreshGuidanceUI();
+    }
+
+    // ==================== UNIFIED VALIDATION ERROR ====================
+    const UNIFIED_ERROR = 'Code does not exist Or You forgot to do a part!';
+
+    // ==================== NETWORK & GENERAL HELPERS ====================
+    const sip = () => (S.dhcp ? '192.168.54.10' : S.addr);
+    const ip4 = (x) => /^(\d{1,3}\.){3}\d{1,3}$/.test(String(x || '').trim()) &&
+      String(x).trim().split('.').every((n) => Number(n) >= 0 && Number(n) <= 255);
+    const wall = () => new Date(Date.now() + S.off + S.tz * 60000);
+    const fmtTime = () => wall().toISOString().slice(0, 16).replace('T', ' ');
+    const ukey = (n) => Object.keys(S.users).find((k) => k.toLowerCase() === String(n || '').toLowerCase());
+    const adUserKey = (n) => Object.keys(S.adUsers).find((k) => k.toLowerCase() === String(n || '').toLowerCase());
+
+    // Client Network Readiness Predicates
+    function isClientIpReady() {
+      return S.cliIp === '192.168.54.11' &&
+        S.cliMask === '255.255.255.0' &&
+        S.cliGw === '192.168.54.1' &&
+        S.cliDns === '192.168.54.10';
+    }
+
+    function canClientReachServer() {
+      return S.dhcp === 0 && S.addr === '192.168.54.10' &&
+        S.cliIp.startsWith('192.168.54.') && S.cliIp !== sip();
+    }
+
+    function canClientAccessDomainResources() {
+      return isClientIpReady() && canClientReachServer() && S.cliDomainJoined && S.cliUser.toUpperCase().startsWith('PARRENO\\');
+    }
+
+    function tableFormat(headers, rows) {
+      const widths = headers.map((h, i) => Math.max(h.length, ...rows.map((r) => String(r[i] ?? '').length)));
+      const fmtRow = (arr) => arr.map((v, i) => (i === arr.length - 1 ? String(v) : String(v).padEnd(widths[i] + 2))).join('');
+      return '\n' + fmtRow(headers) + '\n' + fmtRow(headers.map((h) => '-'.repeat(h.length))) + '\n' + rows.map(fmtRow).join('\n') + '\n';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    // ==================== POWERSHELL SYNTAX HIGHLIGHTER ====================
+    function highlightPowerShell(value) {
+      if (!value) return '';
+      const keywords = new Set(['foreach', 'if', 'else', 'elseif', 'return', 'exit', 'try', 'catch']);
+      const tokenRegex = /("(?:`"|[^"])*"?|'(?:''|[^'])*'?|#[^\r\n]*|\$[A-Za-z_][\w:]*|(?:^|\s)(?:-[A-Za-z][\w-]*|--%)|\b(?:New-LocalUser|ConvertTo-SecureString|Add-LocalGroupMember|Get-LocalUser|Get-LocalGroupMember|Install-WindowsFeature|Install-ADDSForest|New-SmbShare|Get-SmbShare|Invoke-WebRequest|Get-ADDomain|Get-Module|New-ADOrganizationalUnit|Get-ADOrganizationalUnit|New-ADUser|Set-ADAccountPassword|Set-ADUser|Get-ADUser|New-GPO|New-GPLink|Get-GPO|Get-GPInheritance|Set-ADObject|New-Item|Out-Null|Set-Content|Where-Object|Select-Object|Get-PSDrive|Read-Host|Net|mkdir|takeown|icacls|powershell|sconfig|cls|clear|cd|ls|dir|notepad\.exe|ping|hostname|ipconfig|whoami)\b|\b\d{1,3}(?:\.\d{1,3}){3}\b|\b\d+\b)/gi;
+
+      let out = '';
+      let last = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(value)) !== null) {
+        if (match.index > last) {
+          out += `<span class="ps-default">${escapeHtml(value.slice(last, match.index))}</span>`;
+        }
+        const tok = match[0];
+        if (tok.startsWith('"') || tok.startsWith("'")) {
+          out += `<span class="ps-string">${escapeHtml(tok)}</span>`;
+        } else if (tok.startsWith('#')) {
+          out += `<span class="ps-comment">${escapeHtml(tok)}</span>`;
+        } else if (tok.startsWith('$')) {
+          out += `<span class="ps-variable">${escapeHtml(tok)}</span>`;
+        } else if (/^\s*(?:-|--%)/.test(tok)) {
+          const lead = tok.match(/^\s*/)[0];
+          const flag = tok.slice(lead.length);
+          out += `${escapeHtml(lead)}<span class="ps-param">${escapeHtml(flag)}</span>`;
+        } else if (/^\d/.test(tok)) {
+          out += `<span class="ps-number">${escapeHtml(tok)}</span>`;
+        } else if (keywords.has(tok.toLowerCase())) {
+          out += `<span class="ps-keyword">${escapeHtml(tok)}</span>`;
+        } else {
+          out += `<span class="ps-cmd">${escapeHtml(tok)}</span>`;
+        }
+        last = tokenRegex.lastIndex;
+      }
+
+      if (last < value.length) {
+        out += `<span class="ps-default">${escapeHtml(value.slice(last))}</span>`;
+      }
+      return out;
+    }
+
+    // ==================== SERVER TERMINAL ENGINE ====================
+    const TERM = $('#term');
+    const OUT = $('#out');
+    const ROW = $('#row');
+    const PR = $('#pr');
+    const IN = $('#in');
+    const SYNTAX = $('#syntax');
+
+    let promptHandler = null;
+    let pressEnterOnly = false;
+    let busy = false;
+    let srvMode = 'sc'; // 'sc' | 'ps'
+    let scScreen = 'main'; // 'main' | 'net-adapters' | 'net-adapter-menu' | 'rd-menu' | 'sub'
+    let curDir = 'C:\\Users\\Administrator';
+
+    const w = (t = '') => {
+      OUT.append(t + '\n');
+      TERM.scrollTop = TERM.scrollHeight;
+    };
+
+    const wOptionLine = (optKey, text) => {
+      const span = document.createElement('span');
+      span.className = 'sc-line';
+      span.dataset.opt = String(optKey);
+      span.textContent = text;
+      OUT.appendChild(span);
+      OUT.append('\n');
+      TERM.scrollTop = TERM.scrollHeight;
+    };
+
+    const clr = () => {
+      OUT.textContent = '';
+    };
+
+    function renderSyntax() {
+      SYNTAX.innerHTML = highlightPowerShell(IN.value);
+    }
+
+    function updateServerTitle() {
+      const modeTitle = srvMode === 'ps'
+        ? `Administrator: Windows PowerShell (${S.name})`
+        : `Windows Server 2025 Datacenter — ${S.name}`;
+      $('#win-title-text').textContent = modeTitle;
+      $('#t0-label').textContent = `Windows Server 2025 · ${S.name}`;
+      $('#win-ip-badge').textContent = `IP: ${S.dhcp ? 'DHCP' : 'Static'} (${sip()})`;
+    }
+
+    function focusTerminal() {
+      if (!window.getSelection().toString()) {
+        IN.focus();
+      }
+    }
+
+    function ask(promptText, handler, isSecret = false) {
+      pressEnterOnly = false;
+      PR.textContent = promptText;
+      IN.readOnly = false;
+      IN.type = isSecret ? 'password' : 'text';
+      IN.value = '';
+      promptHandler = handler;
+      ROW.classList.toggle('ps-mode', srvMode === 'ps' && !isSecret);
+      renderSyntax();
+      IN.focus();
+      refreshGuidanceUI();
+    }
+
+    function askEnterOnly(promptText, handler) {
+      pressEnterOnly = true;
+      PR.textContent = promptText;
+      IN.type = 'text';
+      IN.value = '';
+      IN.readOnly = true;
+      promptHandler = handler;
+      ROW.classList.remove('ps-mode');
+      renderSyntax();
+      IN.focus();
+      refreshGuidanceUI();
+    }
+
+    function later(fn, ms) {
+      busy = true;
+      ROW.style.visibility = 'hidden';
+      setTimeout(() => {
+        busy = false;
+        ROW.style.visibility = '';
+        fn();
+      }, ms);
+    }
+
+    function spin(msg, ms, nextFn) {
+      srvMode = 'sc';
+      scScreen = 'sub';
+      clr();
+      w(msg + '...');
+      later(nextFn, ms);
+    }
+
+    function seq(questions, onDone, onCancel, idx = 0, answers = []) {
+      if (idx === questions.length) return onDone(answers);
+      const [label, secret] = questions[idx];
+      ask(label, (val) => {
+        if (idx === 0 && !val.trim() && onCancel) return onCancel();
+        seq(questions, onDone, onCancel, idx + 1, [...answers, val]);
+      }, Boolean(secret));
+    }
+
+    IN.addEventListener('input', () => {
+      if (pressEnterOnly) {
+        IN.value = '';
+        return;
+      }
+      renderSyntax();
+    });
+
+    IN.addEventListener('keydown', (e) => {
+      if (busy || !promptHandler) return;
+
+      if (pressEnterOnly) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const fn = promptHandler;
+          promptHandler = null;
+          pressEnterOnly = false;
+          IN.readOnly = false;
+          OUT.append(PR.textContent + '\n');
+          fn('');
+        } else if (!['Tab', 'F5', 'F12'].includes(e.key)) {
+          e.preventDefault();
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const val = IN.value;
+        const fn = promptHandler;
+        const isSecret = IN.type === 'password';
+        IN.value = '';
+        renderSyntax();
+
+        if (srvMode === 'ps' && fn === runPowerShellCommand) {
+          fn(val);
+        } else {
+          OUT.append(PR.textContent + (isSecret ? '*'.repeat(val.length) : val) + '\n');
+          fn(val);
+        }
+      }
+    });
+
+    // ==================== SERVER LOGIN & SCONFIG FLOW ====================
+    function bootServerFlow() {
+      if (S.pw === null) {
+        srvMode = 'sc';
+        scScreen = 'sub';
+        clr();
+        w("The user's password must be changed before signing in.\n");
+        askEnterOnly('Press Enter to continue...', () => promptNewAdminPassword());
+      } else {
+        openSconfig();
+      }
+    }
+
+    function promptNewAdminPassword(errMsg = '') {
+      srvMode = 'sc';
+      scScreen = 'sub';
+      clr();
+      if (errMsg) w(errMsg + '\n');
+      w('Enter a new password for Administrator:');
+      seq([['New password: ', 1], ['Confirm password: ', 1]], (ans) => {
+        if (ans[0] !== ans[1]) return promptNewAdminPassword('The passwords do not match.');
+        if (ans[0].length < 6) return promptNewAdminPassword('Use at least 6 characters for the Administrator password.');
+        S.pw = ans[0];
+        saveLabState();
+        clr();
+        w('Your password has been changed.\n');
+        askEnterOnly('Press Enter to continue...', () => openSconfig());
+      }, () => promptNewAdminPassword());
+    }
+
+    function promptServerSignIn(errMsg = '') {
+      srvMode = 'sc';
+      scScreen = 'sub';
+      clr();
+      if (errMsg) w(errMsg + '\n');
+      w('Administrator Sign-In');
+      seq([['Password: ', 1]], (ans) => {
+        if (ans[0] === S.pw) openSconfig();
+        else promptServerSignIn('The password is incorrect. Try again.');
+      }, () => promptServerSignIn());
+    }
+
+    function openSconfig() {
+      srvMode = 'sc';
+      scScreen = 'main';
+      updateServerTitle();
+      clr();
+      const line = '='.repeat(78);
+      const row = (a, b = '') => ' ' + a.padEnd(38) + b;
+      const rdText = S.rd ? `Enabled (${S.rd === 1 ? 'more secure' : 'all'} clients)` : 'Disabled';
+
+      w(line);
+      w(' '.repeat(22) + 'Welcome to Windows Server 2025 Datacenter');
+      w(line);
+      w('');
+      wOptionLine('1', row('1) Domain/workgroup:', S.dom ? 'Domain: ' + S.dom : 'Workgroup: ' + S.wg));
+      wOptionLine('2', row('2) Computer name:', S.name));
+      wOptionLine('3', row('3) Add local administrator'));
+      wOptionLine('4', row('4) Remote management:', S.rm ? 'Enabled' : 'Disabled'));
+      w('');
+      wOptionLine('5', row('5) Update setting:', S.upd));
+      wOptionLine('6', row('6) Install updates'));
+      wOptionLine('7', row('7) Remote desktop:', rdText));
+      w('');
+      wOptionLine('8', row('8) Network settings'));
+      wOptionLine('9', row('9) Date and time'));
+      wOptionLine('10', row('10) Telemetry setting:', S.tele));
+      wOptionLine('11', row('11) Windows activation'));
+      w('');
+      wOptionLine('12', row('12) Log off user'));
+      wOptionLine('13', row('13) Restart server'));
+      wOptionLine('14', row('14) Shut down server'));
+      wOptionLine('15', row('15) Exit to PowerShell'));
+      w('');
+
+      refreshGuidanceUI();
+      ask('Enter number to select an option: ', (v) => {
+        const opt = SCONFIG_MENU[v.trim()];
+        if (opt) opt();
+        else openSconfig();
+      });
+    }
+
+    const retSconfig = (msg) => {
+      scScreen = 'sub';
+      saveLabState();
+      refreshGuidanceUI();
+      w('\n' + msg + '\n');
+      askEnterOnly('Press Enter to return to the main menu...', openSconfig);
+    };
+
+    function subMenu(title, items, fn, screenTag = 'sub') {
+      scScreen = screenTag;
+      clr();
+      w(title + '\n');
+      items.forEach((item, idx) => wOptionLine(String(idx + 1), ` ${idx + 1}) ${item}`));
+      w('');
+      refreshGuidanceUI();
+      ask('Select option (blank=cancel): ', (v) => {
+        const trimmed = v.trim();
+        if (!trimmed) return openSconfig();
+        const choice = Number(trimmed);
+        if (items[choice - 1]) fn(choice);
+        else subMenu(title, items, fn, screenTag);
+      });
+    }
+
+    function showAdapterSettingsMenu() {
+      const info = [
+        'Network Adapter Settings',
+        ' Adapter: Ethernet0 — Your adapter',
+        ` IP address: ${sip()}   Subnet mask: ${S.mask}   Default gateway: ${S.gw}`,
+        ` DHCP enabled: ${S.dhcp ? 'Yes' : 'No'}   Preferred DNS server: ${S.dns || '(none)'}`
+      ].join('\n');
+
+      subMenu(info, ['Set network adapter address', 'Set DNS servers', 'Clear DNS server settings'], (n) => {
+        scScreen = 'sub';
+        if (n === 1) {
+          refreshGuidanceUI();
+          ask('Select (D)HCP or (S)tatic IP address (Blank=Cancel): ', (v) => {
+            const mode = v.trim().toLowerCase();
+            if (mode === 'd') {
+              S.dhcp = 1;
+              retSconfig('Address set to DHCP.');
+            } else if (mode === 's') {
+              seq([
+                ['Enter static IP address: '],
+                ['Enter subnet mask (Blank = 255.255.255.0): '],
+                ['Enter default gateway: ']
+              ], (a) => {
+                const newIp = a[0].trim();
+                const newMask = a[1].trim() || '255.255.255.0';
+                const newGw = a[2].trim();
+
+                if (!ip4(newIp)) {
+                  return retSconfig('Invalid IPv4 address. Network address changes were canceled and not saved.');
+                }
+                if (!ip4(newMask)) {
+                  return retSconfig('Invalid subnet mask. Network address changes were canceled and not saved.');
+                }
+                if (!newGw || !ip4(newGw)) {
+                  return retSconfig('No default gateway entered. IP configuration canceled and changes were not saved.');
+                }
+
+                S.dhcp = 0;
+                S.addr = newIp;
+                S.mask = newMask;
+                S.gw = newGw;
+                updateServerTitle();
+                updateClientUserUI();
+                retSconfig(`Static IP (${S.addr}), Subnet Mask (${S.mask}), and Default Gateway (${S.gw}) saved.`);
+              }, openSconfig);
+            } else {
+              openSconfig();
+            }
+          });
+        } else if (n === 2) {
+          refreshGuidanceUI();
+          seq([['Enter new preferred DNS server (Blank=Cancel): ']], (a) => {
+            if (!ip4(a[0])) return retSconfig('Invalid DNS IP address.');
+            S.dns = a[0].trim();
+            retSconfig(`DNS server set to ${S.dns}.`);
+          }, openSconfig);
+        } else {
+          S.dns = '';
+          retSconfig('DNS settings cleared.');
+        }
+      }, 'net-adapter-menu');
+    }
+
+    const SCONFIG_MENU = {
+      1: () => retSconfig('Domain/Workgroup is managed via AD DS promotion in PowerShell.'),
+      2: () => {
+        scScreen = 'sub';
+        clr();
+        refreshGuidanceUI();
+        seq([['Enter new computer name (Blank=Cancel): ']], (a) => {
+          const n = a[0].trim();
+          if (!/^[A-Za-z0-9-]{1,15}$/.test(n)) return retSconfig('Invalid computer name.');
+          S.name = n.toUpperCase();
+          S.nameChanged = true;
+          updateServerTitle();
+          saveLabState();
+          refreshGuidanceUI();
+          w(`\nComputer name changed to ${S.name}.`);
+          ask('Restart now? (Y)es or (N)o: ', (v) => (/^y/i.test(v) ? spin('Restarting', 1200, promptServerSignIn) : openSconfig()));
+        }, openSconfig);
+      },
+      3: () => retSconfig('Use New-LocalUser in PowerShell (option 15) as specified in your lab guide.'),
+      4: () => subMenu('Remote Management & Ping', ['Enable remote management', 'Enable server response to ping'], (n) => {
+        if (n === 1) S.rm = 1;
+        else S.ping = 1;
+        retSconfig('Setting applied.');
+      }),
+      5: () => subMenu('Update Setting', ['Automatic', 'Download only', 'Manual'], (n) => {
+        S.upd = ['Automatic', 'Download only', 'Manual'][n - 1];
+        retSconfig('Update setting updated.');
+      }),
+      6: () => retSconfig('No updates available.'),
+      7: () => subMenu('Remote Desktop', ['Enable Remote Desktop (more secure clients only)', 'Enable Remote Desktop (all clients)', 'Disable Remote Desktop'], (n) => {
+        S.rd = [1, 2, 0][n - 1];
+        retSconfig('Remote Desktop setting applied.');
+      }, 'rd-menu'),
+      8: () => {
+        scScreen = 'net-adapters';
+        clr();
+        w('Available Network Adapters\n');
+        wOptionLine('1', ' 1) Ethernet0 — Your adapter');
+        w('    Description: Intel(R) PRO/1000 MT Network Connection');
+        w(`    IP Address:  ${sip()}   DHCP: ${S.dhcp ? 'Yes' : 'No'}`);
+        w('');
+        refreshGuidanceUI();
+        ask('Select network adapter index (Blank=Cancel): ', (v) => {
+          const choice = v.trim();
+          if (!choice) return openSconfig();
+          if (choice === '1') {
+            showAdapterSettingsMenu();
+          } else {
+            SCONFIG_MENU[8]();
+          }
+        });
+      },
+      9: () => showDateTimeDialog(),
+      10: () => retSconfig(`Telemetry is set to ${S.tele}.`),
+      11: () => retSconfig('Windows Server 2025 Datacenter Evaluation active.'),
+      12: () => promptServerSignIn(),
+      13: () => spin('Restarting', 1200, promptServerSignIn),
+      14: () => spin('Shutting down', 1000, () => {
+        clr();
+        w('Server powered off.');
+        askEnterOnly('Press Enter to power on...', () => spin('Booting Windows Server 2025', 950, promptServerSignIn));
+      }),
+      15: () => enterPowerShell()
+    };
+
+    // ==================== SERVER DATE & TIME GUI (OPTION 9) ====================
+    function showDateTimeDialog() {
+      scScreen = 'sub';
+      const layer = $('#srv-gui-layer');
+      layer.classList.remove('hidden');
+      layer.innerHTML = `
+        <div class="win-dlg">
+          <div class="win-dlg-head">
+            <span>Date and Time Settings</span>
+            <button class="w11-win-close" onclick="closeDateTimeDialog()">✕</button>
+          </div>
+          <div class="win-dlg-body">
+            <div>
+              <label style="display:block; font-weight:600; margin-bottom:4px;">Time zone:</label>
+              <select id="tz-sel">
+                <option value="-480" ${S.tz === -480 ? 'selected' : ''}>(UTC-08:00) Pacific Time (US &amp; Canada)</option>
+                <option value="0" ${S.tz === 0 ? 'selected' : ''}>(UTC+00:00) Coordinated Universal Time</option>
+                <option value="480" ${S.tz === 480 ? 'selected' : ''}>(UTC+08:00) Kuala Lumpur, Singapore, Manila (GMT +8)</option>
+              </select>
+            </div>
+            <div style="font-size:12px; color:#475569;">Current System Time: <strong class="mono">${fmtTime()}</strong></div>
+            <div class="win-dlg-foot">
+              <button class="win-btn" onclick="closeDateTimeDialog()">Cancel</button>
+              <button id="tz-ok-btn" class="win-btn primary" onclick="saveDateTimeDialog()">OK</button>
+            </div>
+          </div>
+        </div>
+      `;
+      refreshGuidanceUI();
+    }
+
+    function saveDateTimeDialog() {
+      const sel = $('#tz-sel');
+      S.tz = Number(sel.value);
+      S.tzn = sel.options[sel.selectedIndex].text;
+      closeDateTimeDialog();
+      retSconfig(`Time zone updated to ${S.tzn}.`);
+    }
+
+    function closeDateTimeDialog() {
+      const layer = $('#srv-gui-layer');
+      layer.innerHTML = '';
+      layer.classList.add('hidden');
+      refreshGuidanceUI();
+    }
+
+    // ==================== SERVER NOTEPAD MODAL ====================
+    function openServerNotepad(fileName, defaultContent, onSaveCallback) {
+      const layer = $('#srv-gui-layer');
+      layer.classList.remove('hidden');
+      layer.innerHTML = `
+        <div class="win-dlg" style="width:650px; max-width:95vw;">
+          <div class="win-dlg-head">
+            <span class="mono">${escapeHtml(fileName)} — Notepad</span>
+            <button class="w11-win-close" onclick="closeDateTimeDialog()">✕</button>
+          </div>
+          <div class="win-dlg-body">
+            <textarea id="srv-notepad-area" class="mono" rows="15" style="width:100%; padding:10px; border:1px solid #94a3b8; border-radius:6px; font-size:12.5px; line-height:1.45;">${escapeHtml(defaultContent)}</textarea>
+            <div class="win-dlg-foot">
+              <button class="win-btn" onclick="closeDateTimeDialog()">Cancel</button>
+              <button class="win-btn primary" id="srv-notepad-save">Save (Ctrl+S)</button>
+            </div>
+          </div>
+        </div>
+      `;
+      const area = $('#srv-notepad-area');
+      const doSave = () => {
+        const text = area.value;
+        closeDateTimeDialog();
+        onSaveCallback(text);
+      };
+      $('#srv-notepad-save').onclick = doSave;
+      area.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          doSave();
+        }
+      });
+      area.focus();
+      refreshGuidanceUI();
+    }
+
+    // ==================== POWERSHELL CLI ENGINE (ACT 1 + ACT 2 MIRROR) ====================
+    function enterPowerShell() {
+      srvMode = 'ps';
+      scScreen = 'main';
+      updateServerTitle();
+      clr();
+      w('Windows PowerShell');
+      w('Copyright (C) Microsoft Corporation. All rights reserved.\n');
+      promptPS();
+    }
+
+    const promptPS = () => {
+      srvMode = 'ps';
+      saveLabState();
+      refreshGuidanceUI();
+      ask(`PS ${curDir}> `, runPowerShellCommand);
+    };
+
+    const psOut = (msg) => {
+      if (msg !== undefined && msg !== '') w(msg);
+      promptPS();
+    };
+
+    const getParam = (cmd, name) => {
+      const m = cmd.match(new RegExp('-' + name + '\\s+(?:"([^"]*)"|\'([^\']*)\'|(\\S+))', 'i'));
+      return m ? (m[1] ?? m[2] ?? m[3]) : null;
+    };
+
+    function echoPS(raw) {
+      OUT.insertAdjacentHTML('beforeend', `${escapeHtml(PR.textContent)}${highlightPowerShell(raw)}\n`);
+      TERM.scrollTop = TERM.scrollHeight;
+    }
+
+    function runPowerShellCommand(rawInput) {
+      const cleaned = rawInput.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").trim();
+      echoPS(rawInput);
+      if (!cleaned) return promptPS();
+
+      const low = cleaned.toLowerCase().replace(/\s+/g, ' ');
+
+      if (low === 'sconfig' || low === 'exit') return openSconfig();
+      if (low === 'cls' || low === 'clear' || low === 'clear-host') {
+        clr();
+        return promptPS();
+      }
+      if (low === 'hostname') return psOut(S.name);
+      if (low === 'whoami') return psOut(`${S.dom ? S.dom.split('.')[0] : S.name.toLowerCase()}\\administrator`);
+      if (low === 'ipconfig') {
+        return psOut(`\nWindows IP Configuration\n\nEthernet adapter Ethernet0:\n\n   IPv4 Address. . . . . . . . . . . : ${sip()}\n   Subnet Mask . . . . . . . . . . . : ${S.mask}\n   Default Gateway . . . . . . . . . : ${S.gw}\n   DNS Servers . . . . . . . . . . . : ${S.dns || '(none)'}\n`);
+      }
+      if (low.startsWith('ping ')) {
+        const target = cleaned.slice(5).trim();
+        if (!target) return psOut(UNIFIED_ERROR);
+        const reachable = target === sip() || target === '127.0.0.1' || target.toLowerCase() === 'localhost' || (canClientReachServer() && target === S.cliIp);
+        return psOut(`\nPinging ${target} with 32 bytes of data:\nReply from ${target}: bytes=32 time<1ms TTL=128\nReply from ${target}: bytes=32 time<1ms TTL=128\n\nPing statistics for ${target}:\n    Packets: Sent = 2, Received = ${reachable ? 2 : 0}, Lost = ${reachable ? 0 : 2}\n`);
+      }
+      if (low.startsWith('cd ')) {
+        const dest = cleaned.slice(3).trim();
+        if (dest === '\\inetpub\\wwwroot' || dest.toLowerCase() === 'c:\\inetpub\\wwwroot') {
+          curDir = 'C:\\inetpub\\wwwroot';
+          return promptPS();
+        }
+        if (dest === '..') {
+          curDir = 'C:\\Users\\Administrator';
+          return promptPS();
+        }
+        const normDir = dest.replace(/\//g, '\\');
+        if (S.dirs.some((d) => d.toLowerCase() === normDir.toLowerCase())) {
+          curDir = normDir;
+          return promptPS();
+        }
+        return psOut(UNIFIED_ERROR);
+      }
+      if (low === 'ls' || low === 'dir' || low === 'get-childitem') {
+        if (curDir.toLowerCase() === 'c:\\inetpub\\wwwroot') {
+          return psOut('\n    Directory: C:\\inetpub\\wwwroot\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\n-a----          12/3/2026   1:00 PM            703 iisstart.htm\n-a----          12/3/2026   1:00 PM             84 index.html\n');
+        }
+        if (curDir.toLowerCase() === 'c:\\shares\\redirected') {
+          return psOut('\n    Directory: C:\\Shares\\Redirected\n\nMode                 LastWriteTime         Length Name\n----                 -------------         ------ ----\nd-----          12/3/2026   1:05 PM                Admin1\nd-----          12/3/2026   1:05 PM                Staff1\n');
+        }
+        if (curDir.toLowerCase() === 'c:\\shares\\department') {
+          return psOut(`\n    Directory: C:\\Shares\\Department\n\nFiles: ${S.deptFiles.join(', ') || '(empty)'}\n`);
+        }
+        const matchStaffDocs = curDir.toLowerCase() === 'c:\\shares\\redirected\\staff1\\documents';
+        const matchStaffDesk = curDir.toLowerCase() === 'c:\\shares\\redirected\\staff1\\desktop';
+        if (matchStaffDocs || matchStaffDesk) {
+          const list = matchStaffDocs ? S.redirFiles.Staff1.Documents : S.redirFiles.Staff1.Desktop;
+          return psOut(`\n    Directory: ${curDir}\n\nFiles: ${list.length ? list.join(', ') : '(empty)'}\n`);
+        }
+        return psOut(`\n    Directory: ${curDir}\n\n(Directory listing complete)\n`);
+      }
+      if (low === 'get-psdrive -psprovider filesystem') {
+        return psOut(tableFormat(['Name', 'Used (GB)', 'Free (GB)', 'Provider', 'Root'], [['C', '14.20', '45.80', 'FileSystem', 'C:\\']]));
+      }
+
+      // ==================== ACT 1 COMMANDS ====================
+      if (low.startsWith('new-localuser ')) {
+        const nameMatch = cleaned.match(/^new-localuser\s+(?:-Name\s+)?(?:"([^"]+)"|'([^']+)'|(\S+))/i);
+        const userName = nameMatch ? (nameMatch[1] || nameMatch[2] || nameMatch[3]) : null;
+        if (!userName || !low.includes('-password')) return psOut(UNIFIED_ERROR);
+        if (ukey(userName)) return psOut(`New-LocalUser : User '${userName}' already exists.`);
+        const pwMatch = cleaned.match(/ConvertTo-SecureString\s+(?:"([^"]+)"|'([^']+)')/i);
+        S.users[userName] = {
+          en: 'True',
+          d: getParam(cleaned, 'Description') || '',
+          f: getParam(cleaned, 'FullName') || '',
+          pn: low.includes('-passwordneverexpires'),
+          a: 0,
+          pw: pwMatch ? (pwMatch[1] || pwMatch[2]) : 'Global_123'
+        };
+        return psOut(tableFormat(['Name', 'Enabled', 'Description'], [[userName, 'True', S.users[userName].d]]));
+      }
+
+      if (low.startsWith('net user')) {
+        const parts = cleaned.split(/\s+/);
+        const nm = parts[2];
+        if (!nm) return psOut('User accounts: ' + Object.keys(S.users).join(', '));
+        const k = ukey(nm);
+        if (!k) return psOut(UNIFIED_ERROR);
+        const u = S.users[k];
+        return psOut(`User name                    ${k}\nFull Name                    ${u.f}\nAccount active               Yes\nPassword expires             ${u.pn ? 'Never' : '42 days'}\nLocal Group Memberships      ${u.a ? '*Administrators' : '*Users'}\nThe command completed successfully.\n`);
+      }
+
+      if (low === 'net localgroup administrators') {
+        const admins = Object.keys(S.users).filter((k) => S.users[k].a);
+        return psOut(`Alias name     Administrators\nMembers\n-------------------------------------------------------------------------------\n${admins.join('\n')}\nThe command completed successfully.\n`);
+      }
+
+      if (low.startsWith('add-localgroupmember')) {
+        const posMatch = cleaned.match(/^add-localgroupmember\s+(?:-Group\s+)?(?:"?Administrators"?)\s+(?:-Member\s+)?(?:"([^"]+)"|'([^']+)'|(\S+))/i);
+        const member = posMatch ? (posMatch[1] || posMatch[2] || posMatch[3]) : null;
+        const k = ukey(member);
+        if (!k) return psOut(UNIFIED_ERROR);
+        S.users[k].a = 1;
+        return promptPS();
+      }
+
+      if (low.startsWith('get-localuser')) {
+        const rows = Object.keys(S.users).map((k) => [k, S.users[k].en, S.users[k].d]);
+        return psOut(tableFormat(['Name', 'Enabled', 'Description'], rows));
+      }
+
+      if (low.startsWith('get-localgroupmember')) {
+        const rows = Object.keys(S.users).filter((k) => S.users[k].a).map((k) => ['User', `${S.name}\\${k}`, 'Local']);
+        return psOut(tableFormat(['ObjectClass', 'Name', 'PrincipalSource'], rows));
+      }
+
+      if (low.startsWith('install-windowsfeature')) {
+        const map = {
+          'ad-domain-services': ['adds', '{Active Directory Domain Services, RSAT-AD-Tools}'],
+          'web-server': ['web', '{Web Server (IIS), IIS Management Console}'],
+          'gpmc': ['gpmc', '{Group Policy Management}'],
+          'fs-fileserver': ['fs', '{File Server}']
+        };
+        const foundKey = Object.keys(map).find((feat) => low.includes(feat));
+        if (!foundKey) return psOut(UNIFIED_ERROR);
+        w('\nInstalling feature...');
+        return later(() => {
+          const [stateProp, label] = map[foundKey];
+          S[stateProp] = 1;
+          psOut(tableFormat(['Success', 'Restart Needed', 'Exit Code', 'Feature Result'], [['True', 'No', 'Success', label]]));
+        }, 700);
+      }
+
+      if (low.startsWith('install-addsforest')) {
+        if (!S.adds) return psOut(UNIFIED_ERROR);
+        if (S.dc) return psOut('Install-ADDSForest : This server is already a Domain Controller.');
+        const domName = getParam(cleaned, 'DomainName') || 'parreno.com';
+        if (!low.includes('-installdns')) return psOut(UNIFIED_ERROR);
+        w('\ncmdlet Install-ADDSForest at command pipeline position 1\nSupply values for the following parameters:');
+        return seq([['SafeModeAdministratorPassword: ', 1], ['Confirm SafeModeAdministratorPassword: ', 1]], (ans) => {
+          if (!ans[0] || ans[0] !== ans[1]) return psOut('Install-ADDSForest : Passwords do not match.');
+          ask('Do you want to continue with this operation? [Y] Yes  [N] No: ', (yn) => {
+            if (!/^y/i.test(yn)) return promptPS();
+            w('\nPromoting this server to a Domain Controller and installing DNS...');
+            later(() => {
+              S.dc = 1;
+              S.dom = domName.toLowerCase();
+              saveLabState();
+              spin('Restarting server after AD DS promotion', 1200, promptServerSignIn);
+            }, 900);
+          });
+        }, promptPS);
+      }
+
+      if (low.startsWith('new-smbshare')) {
+        const shareName = getParam(cleaned, 'Name');
+        const sharePath = getParam(cleaned, 'Path');
+        if (!shareName || !sharePath) return psOut(UNIFIED_ERROR);
+
+        const normPath = sharePath.replace(/\//g, '\\');
+        if (!S.dirs.some((d) => d.toLowerCase() === normPath.toLowerCase())) {
+          return psOut(UNIFIED_ERROR);
+        }
+        S.shares[shareName.toLowerCase()] = { name: shareName, path: normPath };
+        return psOut(tableFormat(['Name', 'ScopeName', 'Path', 'Description'], [[shareName, '*', normPath, '']]));
+      }
+
+      if (low === 'get-smbshare') {
+        const base = [
+          ['ADMIN$', '*', 'C:\\Windows', 'Remote Admin'],
+          ['C$', '*', 'C:\\', 'Default share'],
+          ['IPC$', '*', '', 'Remote IPC']
+        ];
+        Object.values(S.shares).forEach((sh) => base.push([sh.name, '*', sh.path, '']));
+        return psOut(tableFormat(['Name', 'ScopeName', 'Path', 'Description'], base));
+      }
+
+      if (low.startsWith('invoke-webrequest')) {
+        if (!S.web || !low.includes('http://localhost')) return psOut(UNIFIED_ERROR);
+        S.iisChecked = 1;
+        return psOut('\nStatusCode        : 200\nStatusDescription : OK\nContent           : <!DOCTYPE html><html><head><title>IIS Windows Server</title></head>...\nRawContentLength  : 703\n');
+      }
+
+      if (low.startsWith('notepad.exe ')) {
+        const targetFile = cleaned.slice(12).trim();
+        if (targetFile === '.\\index.html' || targetFile.toLowerCase() === 'index.html') {
+          if (curDir.toLowerCase() !== 'c:\\inetpub\\wwwroot') return psOut(UNIFIED_ERROR);
+          const starter = '<!DOCTYPE html>\n<html>\n<head>\n  <title>Parreno Server</title>\n</head>\n<body>\n  <p>Welcome to parreno.com</p>\n</body>\n</html>';
+          openServerNotepad('C:\\inetpub\\wwwroot\\index.html', starter, () => {
+            S.indexEdited = 1;
+            psOut('Saved C:\\inetpub\\wwwroot\\index.html.');
+          });
+          return;
+        }
+        if (targetFile === '~\\setup-gpo.ps1' || targetFile.toLowerCase().endsWith('setup-gpo.ps1')) {
+          if (S.gpos.length < 4) return psOut(UNIFIED_ERROR);
+          const templateScript = S.gpoScriptContent || `$sysvol = "\\\\parreno.com\\SYSVOL\\parreno.com\\Policies"
+
+# --- 1. CONFIGURE DRIVE MAPS (Admin-DriveMap & Staff-DriveMap) ---
+$driveCse = "[{00000000-0000-0000-0000-000000000000}{2EA1A81B-48E5-45E9-8BB7-A6E3AC170006}][{5794DAFD-BE60-433F-88A2-1A31939AC01F}{2EA1A81B-48E5-45E9-8BB7-A6E3AC170006}]"
+
+foreach ($name in @("Admin-DriveMap", "Staff-DriveMap")) {
+    $gpo  = Get-GPO -Name $name
+    $guid = $gpo.Id.ToString("B").ToUpper()
+    $path = "$sysvol\\$guid"
+
+    New-Item -Path "$path\\User\\Preferences\\Drives" -ItemType Directory -Force | Out-Null
+
+    $xml = @"
+<?xml version="1.0" encoding="utf-8"?>
+<Drives clsid="{8FDDCC1A-0C3C-43cd-A6B4-71A6DF20DA8C}">
+  <Drive
+    clsid="{935D1B74-9CB8-4e3c-9914-7DD559B7A417}"
+    name="Z:"
+    status="Z:"
+    image="2"
+    changed="2026-12-03 12:00:00"
+    uid="$([guid]::NewGuid().ToString('B').ToUpper())">
+    <Properties
+      action="U"
+      thisDrive="NOCHANGE"
+      allDrives="NOCHANGE"
+      userName=""
+      path="\\\\192.168.54.10\\Department$"
+      label="Department"
+      persistent="1"
+      useLetter="1"
+      letter="Z" />
+  </Drive>
+</Drives>
+"@
+
+    [System.IO.File]::WriteAllText("$path\\User\\Preferences\\Drives\\Drives.xml", $xml)
+    Set-ADObject -Identity "CN=$guid,CN=Policies,CN=System,DC=parreno,DC=com" -Replace @{gPCUserExtensionNames = $driveCse; versionNumber = 65536}
+    "[General]\`r\`nVersion=65536\`r\`ndisplayName=New Group Policy Object" | Set-Content "$path\\GPT.INI" -Encoding ASCII
+}
+
+# --- 2. CONFIGURE FOLDER REDIRECTION (Admin-FolderRedirection & Staff-FolderRedirection) ---
+$frCse = "[{25537BA6-77A8-11D2-9B6C-0000F8080861}{88E729D6-BDC1-11D1-BD2A-00C04FB9603F}]"
+$fdeploy = @"
+[FolderStatus]
+Version=1
+Documents=1
+Desktop=1
+
+[Documents]
+Mode=1
+Flags=34321
+Default=\\\\192.168.54.10\\Redirected$\\%USERNAME%\\Documents
+
+[Desktop]
+Mode=1
+Flags=34321
+Default=\\\\192.168.54.10\\Redirected$\\%USERNAME%\\Desktop
+"@
+
+foreach ($name in @("Admin-FolderRedirection", "Staff-FolderRedirection")) {
+    $gpo  = Get-GPO -Name $name
+    $guid = $gpo.Id.ToString("B").ToUpper()
+    $path = "$sysvol\\$guid"
+
+    New-Item -Path "$path\\User\\Documents & Settings" -ItemType Directory -Force | Out-Null
+    [System.IO.File]::WriteAllText("$path\\User\\Documents & Settings\\fdeploy.ini", $fdeploy, [System.Text.Encoding]::Unicode)
+    Set-ADObject -Identity "CN=$guid,CN=Policies,CN=System,DC=parreno,DC=com" -Replace @{gPCUserExtensionNames = $frCse; versionNumber = 65536}
+    "[General]\`r\`nVersion=65536\`r\`ndisplayName=New Group Policy Object" | Set-Content "$path\\GPT.INI" -Encoding ASCII
+}
+
+Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object DisplayName, @{N="UserVersion";E={$_.User.DSVersion}}`;
+          openServerNotepad('C:\\Users\\Administrator\\setup-gpo.ps1', templateScript, (savedText) => {
+            S.gpoScriptSaved = true;
+            S.gpoScriptContent = savedText;
+            psOut('Saved C:\\Users\\Administrator\\setup-gpo.ps1.');
+          });
+          return;
+        }
+        return psOut(UNIFIED_ERROR);
+      }
+
+      // ==================== ACT 2 COMMANDS ====================
+      if (low === 'get-addomain') {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        return psOut(`\nDNSRoot         : ${S.dom}\nDomainMode      : Windows2025Domain\nNetBIOSName     : PARRENO\nPDCEmulator     : ${S.name}.${S.dom}\n`);
+      }
+
+      if (low.startsWith('get-module')) {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        return psOut(tableFormat(['ModuleType', 'Version', 'Name'], [
+          ['Manifest', '1.0.1.0', 'ActiveDirectory'],
+          ['Manifest', '1.0.0.0', 'GroupPolicy']
+        ]));
+      }
+
+      if (low.startsWith('new-adorganizationalunit')) {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        const ouMatch = cleaned.match(/^new-adorganizationalunit\s+(?:-Name\s+)?(?:"([^"]+)"|'([^']+)'|(\S+))/i);
+        const ouName = ouMatch ? (ouMatch[1] || ouMatch[2] || ouMatch[3]) : null;
+        const pathVal = getParam(cleaned, 'Path');
+        if (!ouName || !pathVal || pathVal.toLowerCase() !== 'dc=parreno,dc=com') return psOut(UNIFIED_ERROR);
+        if (!S.ous.some((o) => o.toLowerCase() === ouName.toLowerCase())) {
+          S.ous.push(ouName);
+        }
+        return promptPS();
+      }
+
+      if (low.startsWith('get-adorganizationalunit')) {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        const rows = S.ous.map((o) => [o, `OU=${o},DC=parreno,DC=com`]);
+        return psOut(tableFormat(['Name', 'DistinguishedName'], rows));
+      }
+
+      if (low.startsWith('new-aduser')) {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        const uMatch = cleaned.match(/^new-aduser\s+(?:-Name\s+)?(?:"([^"]+)"|'([^']+)'|(\S+))/i);
+        const uname = uMatch ? (uMatch[1] || uMatch[2] || uMatch[3]) : null;
+        const pathVal = getParam(cleaned, 'Path') || '';
+        if (!uname || !pathVal) return psOut(UNIFIED_ERROR);
+
+        const ouMatch = pathVal.match(/^OU=([^,]+),DC=parreno,DC=com$/i);
+        if (!ouMatch || !S.ous.some((o) => o.toLowerCase() === ouMatch[1].toLowerCase())) {
+          return psOut(UNIFIED_ERROR);
+        }
+
+        const promptLabel = uname.toLowerCase().includes('admin') ? 'Admin Password: ' : 'Staff Password: ';
+        return ask(promptLabel, (pwVal) => {
+          S.adUsers[uname] = {
+            name: uname,
+            ou: ouMatch[1],
+            enabled: true,
+            pw: pwVal || 'Pass@123'
+          };
+          promptPS();
+        }, true);
+      }
+
+      if (low.startsWith('set-adaccountpassword')) {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        const m = cleaned.match(/^set-adaccountpassword\s+(?:"([^"]+)"|'([^']+)'|(\S+))/i);
+        const uname = m ? (m[1] || m[2] || m[3]) : null;
+        const key = adUserKey(uname);
+        if (!key) return psOut(UNIFIED_ERROR);
+        return ask(`New ${key} Password: `, (pwVal) => {
+          S.adUsers[key].pw = pwVal || S.adUsers[key].pw;
+          promptPS();
+        }, true);
+      }
+
+      if (low.startsWith('set-aduser')) {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        const m = cleaned.match(/^set-aduser\s+(?:"([^"]+)"|'([^']+)'|(\S+))/i);
+        const uname = m ? (m[1] || m[2] || m[3]) : null;
+        const key = adUserKey(uname);
+        if (!key) return psOut(UNIFIED_ERROR);
+        S.adUsers[key].enabled = true;
+        return promptPS();
+      }
+
+      if (low.startsWith('get-aduser')) {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        const rows = Object.values(S.adUsers).map((u) => [u.name, 'True', 'True', `CN=${u.name},OU=${u.ou},DC=parreno,DC=com`]);
+        return psOut(tableFormat(['Name', 'Enabled', 'PasswordNeverExpires', 'DistinguishedName'], rows));
+      }
+
+      if (low.startsWith('mkdir ')) {
+        const argPart = cleaned.slice(6).replace(/-force/gi, '').trim();
+        const targets = argPart.split(',').map((s) => s.trim().replace(/^["']|["']$/g, '').replace(/\//g, '\\')).filter(Boolean);
+        if (!targets.length) return psOut(UNIFIED_ERROR);
+        targets.forEach((t) => {
+          if (!S.dirs.some((d) => d.toLowerCase() === t.toLowerCase())) {
+            S.dirs.push(t);
+          }
+          if (t.toLowerCase().startsWith('c:\\shares\\redirected\\')) {
+            const parent = t.split('\\').slice(0, 4).join('\\');
+            if (!S.dirs.some((d) => d.toLowerCase() === parent.toLowerCase())) {
+              S.dirs.push(parent);
+            }
+          }
+        });
+        return psOut(tableFormat(['Mode', 'LastWriteTime', 'Name'], targets.map((t) => ['d-----', fmtTime(), t])));
+      }
+
+      if (low.startsWith('takeown ')) {
+        if (!S.dirs.some((d) => d.toLowerCase().startsWith('c:\\shares'))) return psOut(UNIFIED_ERROR);
+        S.ntfs.ownershipReset = true;
+        return psOut('\nSUCCESS: The file (or folder): "C:\\Shares" now owned by the administrators group.\n');
+      }
+
+      if (low.startsWith('icacls ')) {
+        if (!S.dirs.some((d) => d.toLowerCase().startsWith('c:\\shares'))) return psOut(UNIFIED_ERROR);
+
+        if (low.includes('/reset')) {
+          S.ntfs.ownershipReset = true;
+          return psOut('Successfully processed 7 files; Failed processing 0 files');
+        }
+        if (low.includes('/inheritance:r')) {
+          return psOut('Successfully processed 1 files; Failed processing 0 files');
+        }
+        if (low.includes('/grant')) {
+          if (!cleaned.includes('--%')) {
+            return psOut(UNIFIED_ERROR);
+          }
+          if (low.includes('c:\\shares\\redirected\\admin1')) S.ntfs.admin1 = true;
+          else if (low.includes('c:\\shares\\redirected\\staff1')) S.ntfs.staff1 = true;
+          else if (low.includes('c:\\shares\\redirected')) S.ntfs.redirectedMain = true;
+          else if (low.includes('c:\\shares\\department')) S.ntfs.department = true;
+          return psOut('Successfully processed 1 files; Failed processing 0 files');
+        }
+        if (low === 'icacls c:\\shares\\redirected' || low === 'icacls c:\\shares\\department') {
+          return psOut(`${cleaned.slice(7)} NT AUTHORITY\\SYSTEM:(OI)(CI)(F)\n                    PARRENO\\Domain Admins:(OI)(CI)(F)\nSuccessfully processed 1 files; Failed processing 0 files`);
+        }
+        return psOut(UNIFIED_ERROR);
+      }
+
+      if (low.startsWith('new-gpo ')) {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        const m = cleaned.match(/^new-gpo\s+(?:-Name\s+)?(?:"([^"]+)"|'([^']+)'|(\S+))/i);
+        const gpoName = m ? (m[1] || m[2] || m[3]) : null;
+        if (!gpoName) return psOut(UNIFIED_ERROR);
+        if (!S.gpos.some((g) => g.toLowerCase() === gpoName.toLowerCase())) {
+          S.gpos.push(gpoName);
+        }
+        return psOut(`\nDisplayName      : ${gpoName}\nDomainName       : parreno.com\nGpoStatus        : AllSettingsEnabled\n`);
+      }
+
+      if (low.startsWith('new-gplink ')) {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        const m = cleaned.match(/^new-gplink\s+(?:-Name\s+)?(?:"([^"]+)"|'([^']+)'|(\S+))/i);
+        const gpoName = m ? (m[1] || m[2] || m[3]) : null;
+        const target = getParam(cleaned, 'Target') || '';
+        if (!gpoName || !S.gpos.some((g) => g.toLowerCase() === gpoName.toLowerCase()) || !target) {
+          return psOut(UNIFIED_ERROR);
+        }
+        const key = `${gpoName.toLowerCase()}->${target.toLowerCase()}`;
+        if (!S.gpLinks.includes(key)) S.gpLinks.push(key);
+        return psOut(`\nGpoId       : {${Math.random().toString(16).slice(2, 10).toUpperCase()}-4A1B-9C2D-001122334455}\nDisplayName : ${gpoName}\nEnabled     : True\nTarget      : ${target}\n`);
+      }
+
+      if (low === 'get-gpo -all' || low.startsWith('get-gpinheritance')) {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        const rows = S.gpos.map((g) => [g, 'parreno.com', S.gpoConfigured ? '1' : '0']);
+        return psOut(tableFormat(['DisplayName', 'DomainName', 'UserDSVersion'], rows));
+      }
+
+      if (low.includes('setup-gpo.ps1')) {
+        if (!S.gpoScriptSaved || S.gpLinks.length < 4) return psOut(UNIFIED_ERROR);
+        S.gpoConfigured = true;
+        return psOut(tableFormat(['DisplayName', 'UserVersion'], [
+          ['Admin-FolderRedirection', '1'],
+          ['Staff-FolderRedirection', '1'],
+          ['Admin-DriveMap', '1'],
+          ['Staff-DriveMap', '1']
+        ]));
+      }
+
+      return psOut(UNIFIED_ERROR);
+    }
+
+    // ==================== WINDOWS 11 CLIENT DESKTOP & APPS ====================
+    let winZ = 15;
+
+    // SVG for Windows 11 Green Folder with Sync/Recycle Arrows Badge (Folder Redirection)
+    const GREEN_REDIR_FOLDER_SVG = `
+      <svg viewBox="0 0 48 44" width="38" height="35" fill="none">
+        <path d="M4 10C4 7.79 5.79 6 8 6H18.5L22.5 10.5H40C42.21 10.5 44 12.29 44 14.5V35C44 37.21 42.21 39 40 39H8C5.79 39 4 37.21 4 35V10Z" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+        <path d="M4 15H44V35C44 37.21 42.21 39 40 39H8C5.79 39 4 37.21 4 35V15Z" fill="#4ade80"/>
+        <circle cx="35" cy="31" r="9.5" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/>
+        <path d="M31.5 29.5A4 4 0 0 1 38.2 28M38.5 32.5A4 4 0 0 1 31.8 34" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M38.5 26.2V28.7H36M31.5 35.8V33.3H34" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+
+    const NETWORK_DRIVE_Z_SVG = `
+      <svg viewBox="0 0 48 44" width="38" height="35" fill="none">
+        <rect x="6" y="8" width="36" height="20" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+        <circle cx="13" cy="18" r="2.5" fill="#22c55e"/>
+        <path d="M24 28V36M10 36H38" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="28" y="24" width="16" height="14" rx="3" fill="#0284c7"/>
+        <text x="36" y="34" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="bold" font-family="Segoe UI, sans-serif">Z:</text>
+      </svg>`;
+
+    function switchTab(idx) {
+      activeTab = idx;
+      $('#t0').classList.toggle('on', idx === 0);
+      $('#t1').classList.toggle('on', idx === 1);
+      $('#srv').classList.toggle('hidden', idx !== 0);
+      $('#cli').classList.toggle('hidden', idx !== 1);
+      saveLabState();
+      refreshGuidanceUI();
+      if (idx === 0) {
+        focusTerminal();
+      } else {
+        updateClientUserUI();
+        document.querySelectorAll('#cli .w11-win').forEach(keepClientWindowVisible);
+      }
+    }
+
+    function toggleStartMenu(e) {
+      if (e) e.stopPropagation();
+      $('#w11-start').classList.toggle('hidden');
+      refreshGuidanceUI();
+    }
+
+    function closeStartMenu() {
+      $('#w11-start').classList.add('hidden');
+    }
+
+    function updateClientUserUI() {
+      $('#w11-active-user').textContent = S.cliUser;
+      $('#start-user-label').textContent = `User: ${S.cliUser}`;
+      const netPill = $('#w11-net-pill');
+      if (netPill) {
+        const domainTag = S.cliDomainJoined ? 'PARRENO.COM' : 'WORKGROUP';
+        netPill.textContent = `${domainTag} • ${S.cliIp}`;
+        netPill.classList.toggle('ok', isClientIpReady() && S.cliDomainJoined);
+      }
+    }
+
+    function keepClientWindowVisible(win) {
+      const desktop = $('#cli');
+      const taskbar = $('#w11-taskbar');
+      if (!desktop || !desktop.clientWidth || !desktop.clientHeight) return;
+
+      const margin = 8;
+      const maxLeft = Math.max(margin, desktop.clientWidth - win.offsetWidth - margin);
+      const maxTop = Math.max(margin, desktop.clientHeight - taskbar.offsetHeight - win.offsetHeight - margin);
+      win.style.left = `${Math.min(maxLeft, Math.max(margin, parseFloat(win.style.left) || margin))}px`;
+      win.style.top = `${Math.min(maxTop, Math.max(margin, parseFloat(win.style.top) || margin))}px`;
+    }
+
+    function signOutClient() {
+      closeStartMenu();
+      // Close any open explorer/cmd windows on sign out so fresh session loads cleanly
+      document.querySelectorAll('#cli .w11-win').forEach((w) => w.remove());
+      $('#w11-lock').classList.remove('hidden');
+      $('#lock-domain-title').textContent = S.cliDomainJoined
+        ? 'Sign in to PARRENO (parreno.com)'
+        : 'Sign in to DESKTOP-W11';
+      $('#lock-hint-text').style.color = '#a1a1aa';
+      $('#lock-hint-text').textContent = S.cliDomainJoined
+        ? 'Domain joined! Click "Other user" chip below or type PARRENO\\SysAd, PARRENO\\Admin1, or PARRENO\\Staff1.'
+        : 'Sign in with local account "student" (join parreno.com first to sign in with domain accounts).';
+      $('#lock-user').value = '';
+      $('#lock-pass').value = '';
+      refreshGuidanceUI();
+    }
+
+    function fillClientLogin(user, pass) {
+      $('#lock-user').value = user;
+      $('#lock-pass').value = pass;
+      $('#lock-user').focus();
+    }
+
+    function submitClientLogin() {
+      const rawUser = $('#lock-user').value.trim();
+      if (!rawUser) return;
+      const lower = rawUser.toLowerCase();
+
+      if (lower === 'student' || lower === 'desktop-w11\\student') {
+        S.cliUser = 'student';
+      } else if (S.cliDomainJoined && (lower === 'parreno\\sysad' || lower === 'sysad' || lower === 'sysad@parreno.com')) {
+        S.cliUser = 'PARRENO\\SysAd';
+      } else if (S.cliDomainJoined && (lower === 'parreno\\admin1' || lower === 'admin1' || lower === 'admin1@parreno.com')) {
+        if (!adUserKey('Admin1')) {
+          $('#lock-hint-text').textContent = 'Sign-in failed: Admin1 does not exist in Active Directory yet.';
+          $('#lock-hint-text').style.color = '#f87171';
+          return;
+        }
+        S.cliUser = 'PARRENO\\Admin1';
+      } else if (S.cliDomainJoined && (lower === 'parreno\\staff1' || lower === 'staff1' || lower === 'staff1@parreno.com')) {
+        if (!adUserKey('Staff1')) {
+          $('#lock-hint-text').textContent = 'Sign-in failed: Staff1 does not exist in Active Directory yet.';
+          $('#lock-hint-text').style.color = '#f87171';
+          return;
+        }
+        S.cliUser = 'PARRENO\\Staff1';
+      } else {
+        $('#lock-hint-text').textContent = 'Sign-in failed: Join parreno.com first or verify the domain username.';
+        $('#lock-hint-text').style.color = '#f87171';
+        return;
+      }
+
+      $('#lock-hint-text').style.color = '#a1a1aa';
+      $('#w11-lock').classList.add('hidden');
+      updateClientUserUI();
+      saveLabState();
+      refreshGuidanceUI();
+    }
+
+    function createClientWindow(id, title, width, height, buildFn) {
+      // Ensure client tab is visible when opening a client window
+      if (activeTab !== 1) {
+        switchTab(1);
+      }
+
+      const existing = document.getElementById(id);
+      if (existing) {
+        existing.classList.remove('hidden');
+        existing.style.zIndex = ++winZ;
+        keepClientWindowVisible(existing);
+        refreshGuidanceUI();
+        return existing;
+      }
+
+      const win = document.createElement('div');
+      win.id = id;
+      win.className = 'w11-win';
+      win.style.width = width;
+      win.style.height = height;
+      win.style.left = (135 + (winZ % 6) * 24) + 'px';
+      win.style.top = (24 + (winZ % 6) * 20) + 'px';
+      win.style.zIndex = ++winZ;
+
+      const bar = document.createElement('div');
+      bar.className = 'w11-win-bar';
+      bar.innerHTML = `<span>${escapeHtml(title)}</span><button class="w11-win-close" aria-label="Close">✕</button>`;
+      bar.querySelector('.w11-win-close').onclick = () => {
+        win.remove();
+        refreshGuidanceUI();
+      };
+
+      const body = document.createElement('div');
+      body.className = 'w11-win-body';
+      buildFn(body, win);
+
+      win.append(bar, body);
+      win.addEventListener('mousedown', () => {
+        win.style.zIndex = ++winZ;
+      });
+
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+
+      bar.addEventListener('pointerdown', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        dragging = true;
+        bar.setPointerCapture(e.pointerId);
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = win.offsetLeft;
+        origTop = win.offsetTop;
+      });
+
+      bar.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        win.style.left = origLeft + (e.clientX - startX) + 'px';
+        win.style.top = origTop + (e.clientY - startY) + 'px';
+        keepClientWindowVisible(win);
+      });
+
+      bar.addEventListener('pointerup', () => {
+        dragging = false;
+      });
+
+      $('#cli').appendChild(win);
+      requestAnimationFrame(() => keepClientWindowVisible(win));
+      refreshGuidanceUI();
+      return win;
+    }
+
+    // Client App 1: Command Prompt
+    function openClientCmd() {
+      createClientWindow('win-cli-cmd', 'Command Prompt (Client)', '580px', '370px', (body, win) => {
+        const box = document.createElement('div');
+        box.className = 'cli-cmd';
+        const outPre = document.createElement('pre');
+        outPre.style.margin = '0';
+        outPre.textContent = 'Microsoft Windows [Version 10.0.22631.4460]\n(c) Microsoft Corporation. All rights reserved.\n\n';
+
+        const row = document.createElement('div');
+        row.className = 'cli-cmd-row';
+        const pr = document.createElement('span');
+        const shortUser = S.cliUser.includes('\\') ? S.cliUser.split('\\')[1] : S.cliUser;
+        pr.textContent = `C:\\Users\\${shortUser}>`;
+
+        const inp = document.createElement('input');
+        inp.id = 'cli-cmd-input';
+        inp.className = 'cli-cmd-in';
+        inp.autocomplete = 'off';
+        inp.spellcheck = false;
+
+        row.append(pr, inp);
+        box.append(outPre, row);
+        body.appendChild(box);
+
+        inp.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          const raw = inp.value.trim();
+          const low = raw.toLowerCase();
+          inp.value = '';
+          outPre.textContent += `${pr.textContent}${raw}\n`;
+
+          if (!raw) return;
+
+          if (low === 'cls') {
+            outPre.textContent = '';
+          } else if (low === 'exit') {
+            win.remove();
+            refreshGuidanceUI();
+          } else if (low === 'ipconfig' || low === 'ipconfig /all') {
+            outPre.textContent += `\nWindows IP Configuration\n\nEthernet adapter Ethernet:\n   IPv4 Address. . . . . . . . . . . : ${S.cliIp}\n   Subnet Mask . . . . . . . . . . . : ${S.cliMask}\n   Default Gateway . . . . . . . . . : ${S.cliGw}\n   DNS Servers . . . . . . . . . . . : ${S.cliDns || '(none)'}\n\n`;
+          } else if (low === 'whoami') {
+            outPre.textContent += `${S.cliUser.toLowerCase()}\n\n`;
+          } else if (low.startsWith('ping ')) {
+            const target = raw.slice(5).trim();
+            const serverIp = sip();
+            const isDomainTarget = target.toLowerCase() === 'parreno.com' || target.toLowerCase() === `${S.name.toLowerCase()}.parreno.com`;
+            const ipMatch = target === serverIp && canClientReachServer();
+            const dnsMatch = isDomainTarget && canClientReachServer() && S.cliDns === serverIp && S.dc === 1;
+            const ok = ipMatch || dnsMatch;
+
+            if (isDomainTarget && !dnsMatch) {
+              outPre.textContent += `Ping request could not find host ${target}. Please check the name and try again.\n\n`;
+            } else {
+              const replyIp = serverIp;
+              outPre.textContent += `\nPinging ${target} [${replyIp}] with 32 bytes of data:\n`;
+              for (let k = 0; k < 4; k++) {
+                outPre.textContent += ok
+                  ? `Reply from ${replyIp}: bytes=32 time<1ms TTL=128\n`
+                  : 'Request timed out.\n';
+              }
+              outPre.textContent += `\nPing statistics for ${replyIp}:\n    Packets: Sent = 4, Received = ${ok ? 4 : 0}, Lost = ${ok ? 0 : 4} (${ok ? 0 : 100}% loss)\n\n`;
+              if (ok && isClientIpReady()) {
+                S.cliPingDone = true;
+                saveLabState();
+                refreshGuidanceUI();
+              }
+            }
+          } else if (low === 'gpupdate /force') {
+            if (!canClientAccessDomainResources() || !S.gpoConfigured) {
+              outPre.textContent += `${UNIFIED_ERROR}\n\n`;
+            } else {
+              outPre.textContent += 'Updating policy...\n\nComputer Policy update has completed successfully.\nUser Policy update has completed successfully.\n\n';
+              if (S.cliUser === 'PARRENO\\Admin1') S.cliGpUpdatedAdmin = true;
+              if (S.cliUser === 'PARRENO\\Staff1') S.cliGpUpdatedStaff = true;
+              saveLabState();
+              refreshGuidanceUI();
+            }
+          } else {
+            outPre.textContent += `${UNIFIED_ERROR}\n\n`;
+          }
+
+          box.scrollTop = box.scrollHeight;
+        });
+
+        box.onclick = () => inp.focus();
+        setTimeout(() => inp.focus(), 40);
+      });
+    }
+
+    // Client App 2: Network & Sharing Center -> Ethernet IPv4 Properties
+    function openClientNetwork() {
+      createClientWindow('win-cli-net', 'Network & Sharing Center — Ethernet IPv4 Properties', '460px', '330px', (body, win) => {
+        body.innerHTML = `
+          <div class="cp-form">
+            <div style="font-size:12.5px; color:#475569; margin-bottom:2px;">Configure static IPv4 settings for Ethernet:</div>
+            <div class="cp-row">
+              <label for="cp-ip">IP address:</label>
+              <input id="cp-ip" value="0.0.0.0" autocomplete="off">
+            </div>
+            <div class="cp-row">
+              <label for="cp-mask">Subnet mask:</label>
+              <input id="cp-mask" value="0.0.0.0" autocomplete="off">
+            </div>
+            <div class="cp-row">
+              <label for="cp-gw">Default gateway:</label>
+              <input id="cp-gw" value="0.0.0.0" autocomplete="off">
+            </div>
+            <div class="cp-row">
+              <label for="cp-dns">Preferred DNS server:</label>
+              <input id="cp-dns" value="0.0.0.0" autocomplete="off">
+            </div>
+            <div id="cp-msg" style="font-size:12px; color:#dc2626; min-height:16px;"></div>
+            <div class="win-dlg-foot">
+              <button class="win-btn" id="cp-cancel-btn">Cancel</button>
+              <button id="cp-save-btn" class="win-btn primary">OK</button>
+            </div>
+          </div>
+        `;
+
+        const ipIn = body.querySelector('#cp-ip');
+        const maskIn = body.querySelector('#cp-mask');
+        const gwIn = body.querySelector('#cp-gw');
+        const dnsIn = body.querySelector('#cp-dns');
+        const msgEl = body.querySelector('#cp-msg');
+
+        body.querySelector('#cp-cancel-btn').onclick = () => {
+          win.remove();
+          refreshGuidanceUI();
+        };
+
+        body.querySelector('#cp-save-btn').onclick = () => {
+          const ip = ipIn.value.trim();
+          const mask = maskIn.value.trim();
+          const gw = gwIn.value.trim();
+          const dns = dnsIn.value.trim();
+          if (!ip4(ip) || !ip4(mask) || !ip4(gw) || !ip4(dns)) {
+            msgEl.textContent = 'Enter valid IPv4 addresses for IP, Subnet Mask, Gateway, and DNS.';
+            return;
+          }
+          S.cliIp = ip;
+          S.cliMask = mask;
+          S.cliGw = gw;
+          S.cliDns = dns;
+          // Changing network settings resets prior ping verification until re-tested
+          if (!isClientIpReady()) {
+            S.cliPingDone = false;
+          }
+          updateClientUserUI();
+          saveLabState();
+          win.remove();
+          refreshGuidanceUI();
+        };
+      });
+    }
+
+    // Client App 3: Run Dialog -> sysdm.cpl Domain Join
+    function openClientRun() {
+      createClientWindow('win-cli-run', 'Run & System Properties (sysdm.cpl)', '455px', '325px', (body, win) => {
+        const networkError = 'Network check failed. Set IP 192.168.54.11, subnet mask 255.255.255.0, gateway 192.168.54.1, and DNS 192.168.54.10.';
+
+        const renderCredentialStep = (domain) => {
+          body.innerHTML = `
+            <div class="cp-form">
+              <div style="font-weight:600; color:#0f172a;">Sign in to ${escapeHtml(domain)} to join this computer.</div>
+              <div class="cp-row">
+                <label for="dom-admin">Domain Admin User:</label>
+                <input id="dom-admin" placeholder="SysAd" autocomplete="username">
+              </div>
+              <div class="cp-row">
+                <label for="dom-pass">Password:</label>
+                <input id="dom-pass" type="password" placeholder="Global_123" autocomplete="current-password">
+              </div>
+              <div id="dom-msg" style="font-size:12px; color:#dc2626; min-height:18px;"></div>
+              <div class="win-dlg-foot">
+                <button class="win-btn" id="dom-back-btn">Back</button>
+                <button class="win-btn" id="dom-cancel-btn">Cancel</button>
+                <button id="dom-join-btn" class="win-btn primary">Join Domain</button>
+              </div>
+            </div>
+          `;
+
+          const adminIn = body.querySelector('#dom-admin');
+          const passIn = body.querySelector('#dom-pass');
+          const domMsg = body.querySelector('#dom-msg');
+
+          body.querySelector('#dom-back-btn').onclick = () => renderDomainStep(domain);
+          body.querySelector('#dom-cancel-btn').onclick = () => {
+            win.remove();
+            refreshGuidanceUI();
+          };
+
+          body.querySelector('#dom-join-btn').onclick = () => {
+            const usr = adminIn.value.trim();
+            const pwd = passIn.value;
+
+            if (!isClientIpReady() || !canClientReachServer()) {
+              renderDomainStep(domain, networkError);
+              return;
+            }
+            if (S.dc !== 1 || domain !== S.dom) {
+              domMsg.textContent = 'An Active Directory Domain Controller for the domain could not be contacted.';
+              return;
+            }
+            const matchedAdminKey = ukey(usr);
+            if (!matchedAdminKey || !S.users[matchedAdminKey].a || !S.users[matchedAdminKey].pw || pwd !== S.users[matchedAdminKey].pw) {
+              domMsg.textContent = 'Logon failure: unknown user name or bad password.';
+              return;
+            }
+
+            S.cliDomainJoined = true;
+            updateClientUserUI();
+            saveLabState();
+            win.remove();
+            signOutClient();
+          };
+        };
+
+        const renderDomainStep = (domainValue = '', message = '') => {
+          body.innerHTML = `
+            <div class="cp-form">
+              <div style="font-weight:600; color:#0f172a;">System Properties (sysdm.cpl) — Computer Name / Domain Changes</div>
+              <div class="cp-row">
+                <label for="dom-input">Member of Domain:</label>
+                <input id="dom-input" value="${escapeHtml(domainValue)}" autocomplete="off">
+              </div>
+              <div id="dom-msg" style="font-size:12px; color:#dc2626; min-height:18px;">${escapeHtml(message)}</div>
+              <div class="win-dlg-foot">
+                <button class="win-btn" id="dom-cancel-btn">Cancel</button>
+                <button id="dom-check-btn" class="win-btn primary">Join Domain</button>
+              </div>
+            </div>
+          `;
+
+          const domIn = body.querySelector('#dom-input');
+          const domMsg = body.querySelector('#dom-msg');
+          const checkBtn = body.querySelector('#dom-check-btn');
+
+          body.querySelector('#dom-cancel-btn').onclick = () => {
+            win.remove();
+            refreshGuidanceUI();
+          };
+
+          checkBtn.onclick = () => {
+            const domain = domIn.value.trim().toLowerCase();
+            if (!domain) {
+              domMsg.textContent = 'Enter a domain name before continuing.';
+              return;
+            }
+
+            checkBtn.disabled = true;
+            domMsg.style.color = '#475569';
+            domMsg.textContent = 'Checking network settings...';
+            setTimeout(() => {
+              if (!win.isConnected) return;
+              if (!isClientIpReady() || !canClientReachServer()) {
+                renderDomainStep(domain, networkError);
+                return;
+              }
+              if (S.dc !== 1 || domain !== S.dom) {
+                renderDomainStep(domain, 'An Active Directory Domain Controller for that domain could not be contacted.');
+                return;
+              }
+              renderCredentialStep(domain);
+              refreshGuidanceUI();
+            }, 500);
+          };
+        };
+
+        body.innerHTML = `
+          <div class="cp-form">
+            <div style="font-size:12.5px; color:#475569;">Type the name of a program, folder, or document, and Windows will open it for you.</div>
+            <div class="cp-row">
+              <label for="run-input">Open:</label>
+              <input id="run-input" value="sysdm.cpl">
+            </div>
+            <div id="run-msg" style="font-size:12px; color:#dc2626; min-height:16px;"></div>
+            <div class="win-dlg-foot">
+              <button class="win-btn" id="run-cancel-btn">Cancel</button>
+              <button id="run-ok-btn" class="win-btn primary">OK</button>
+            </div>
+          </div>
+        `;
+
+        const runIn = body.querySelector('#run-input');
+        const runMsg = body.querySelector('#run-msg');
+
+        body.querySelector('#run-cancel-btn').onclick = () => {
+          win.remove();
+          refreshGuidanceUI();
+        };
+
+        const launchRun = () => {
+          const val = runIn.value.trim().toLowerCase();
+          if (val === 'sysdm.cpl') {
+            renderDomainStep();
+            refreshGuidanceUI();
+          } else {
+            runMsg.textContent = UNIFIED_ERROR;
+          }
+        };
+
+        body.querySelector('#run-ok-btn').onclick = launchRun;
+        runIn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') launchRun();
+        });
+      });
+    }
+
+    // Client App 4: File Explorer (UNC Host Browse, SMB Shares, Z: Drive, Green Sync Redirected Folders)
+    function openClientExplorer() {
+      createClientWindow('win-cli-exp', 'File Explorer', '710px', '450px', (body) => {
+        body.innerHTML = `
+          <div class="exp-wrap">
+            <div class="exp-nav" id="exp-sidebar"></div>
+            <div class="exp-pane">
+              <div class="exp-addr">
+                <input id="exp-path-in" value="This PC" placeholder="Type path e.g. \\\\192.168.54.10 or \\\\parreno.com\\mySharedFolder">
+                <button id="exp-go-btn" class="win-btn">Go</button>
+              </div>
+              <div class="exp-toolbar" id="exp-toolbar"></div>
+              <div class="exp-files" id="exp-files"></div>
+            </div>
+          </div>
+        `;
+
+        const side = body.querySelector('#exp-sidebar');
+        const pathIn = body.querySelector('#exp-path-in');
+        const goBtn = body.querySelector('#exp-go-btn');
+        const bar = body.querySelector('#exp-toolbar');
+        const files = body.querySelector('#exp-files');
+
+        let currentLoc = 'This PC';
+        const isAdmin1 = () => S.cliUser === 'PARRENO\\Admin1';
+        const isStaff1 = () => S.cliUser === 'PARRENO\\Staff1';
+        const hasDriveZ = () => canClientAccessDomainResources() && S.gpoConfigured &&
+          ((isAdmin1() && S.cliGpUpdatedAdmin) || (isStaff1() && S.cliGpUpdatedStaff));
+        const hasRedir = () => canClientAccessDomainResources() && S.gpoConfigured &&
+          ((isAdmin1() && S.cliGpUpdatedAdmin) || (isStaff1() && S.cliGpUpdatedStaff));
+
+        const navTo = (loc) => {
+          currentLoc = loc;
+          pathIn.value = loc;
+          renderExplorer();
+        };
+
+        goBtn.onclick = () => navTo(pathIn.value.trim());
+        pathIn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') navTo(pathIn.value.trim());
+        });
+
+        function showAlert(msg, isInfo = false) {
+          let banner = files.querySelector('.exp-alert');
+          if (!banner) {
+            banner = document.createElement('div');
+            banner.className = 'exp-alert';
+            files.prepend(banner);
+          }
+          banner.style.cssText = isInfo
+            ? 'width:100%; font-size:12px; font-weight:600; color:#0369a1; background:#e0f2fe; border:1px solid #bae6fd; padding:7px 10px; border-radius:6px;'
+            : 'width:100%; font-size:12px; font-weight:600; color:#b91c1c; background:#fee2e2; border:1px solid #fecaca; padding:7px 10px; border-radius:6px;';
+          banner.textContent = msg;
+        }
+
+        function resolveUncHost(hostPart) {
+          const h = hostPart.toLowerCase();
+          if (h === sip()) {
+            return canClientReachServer() && isClientIpReady();
+          }
+          if (h === 'parreno.com' || h === S.name.toLowerCase() || h === `${S.name.toLowerCase()}.parreno.com`) {
+            return canClientReachServer() && isClientIpReady() && S.cliDns === sip() && S.dc === 1;
+          }
+          return false;
+        }
+
+        function renderExplorer() {
+          side.innerHTML = '';
+          bar.innerHTML = '';
+          files.innerHTML = '';
+
+          const addNav = (iconHtml, label, target) => {
+            const btn = document.createElement('button');
+            btn.className = 'exp-nav-btn' + (currentLoc.toLowerCase() === target.toLowerCase() ? ' active' : '');
+            btn.innerHTML = `<span>${iconHtml}</span><span>${escapeHtml(label)}</span>`;
+            btn.onclick = () => navTo(target);
+            side.appendChild(btn);
+          };
+
+          addNav('💻', 'This PC', 'This PC');
+          addNav(hasRedir() ? '🟢' : '📄', 'Documents', 'Documents');
+          addNav(hasRedir() ? '🟢' : '🖥️', 'Desktop', 'Desktop');
+          if (hasDriveZ()) {
+            addNav('🗂️', 'Department (Z:)', 'Z:');
+          }
+          addNav('🌐', 'Network (\\\\192.168.54.10)', '\\\\192.168.54.10');
+
+          const locNorm = currentLoc.replace(/\//g, '\\').replace(/\\+$/, '');
+          const locLow = locNorm.toLowerCase();
+
+          // 1. THIS PC VIEW (Shows Redirected Green Sync Folders + Network Locations Z:)
+          if (locLow === 'this pc') {
+            const folderHeader = document.createElement('div');
+            folderHeader.className = 'exp-section-hdr';
+            folderHeader.textContent = hasRedir() ? 'Folders (Redirected via GPO)' : 'Folders';
+            files.appendChild(folderHeader);
+
+            ['Documents', 'Desktop'].forEach((folderName) => {
+              const card = document.createElement('div');
+              card.className = 'exp-file-card';
+              const iconMarkup = hasRedir()
+                ? GREEN_REDIR_FOLDER_SVG
+                : `<span style="font-size:28px;">${folderName === 'Documents' ? '📄' : '🖥️'}</span>`;
+              const subText = hasRedir() ? 'Redirected • Synced' : 'Local Folder';
+              card.innerHTML = `<div class="ico-box">${iconMarkup}</div><span class="lbl">${folderName}</span><span class="sub-lbl">${subText}</span>`;
+              card.ondblclick = () => navTo(folderName);
+              card.onclick = () => navTo(folderName);
+              files.appendChild(card);
+            });
+
+            const driveHeader = document.createElement('div');
+            driveHeader.className = 'exp-section-hdr';
+            driveHeader.textContent = 'Devices and Drives';
+            files.appendChild(driveHeader);
+
+            const cCard = document.createElement('div');
+            cCard.className = 'exp-file-card';
+            cCard.innerHTML = `<div class="ico-box"><span style="font-size:28px;">💽</span></div><span class="lbl">Local Disk (C:)</span><span class="sub-lbl">45.8 GB free</span>`;
+            files.appendChild(cCard);
+
+            if (hasDriveZ()) {
+              const netHeader = document.createElement('div');
+              netHeader.className = 'exp-section-hdr';
+              netHeader.textContent = 'Network Locations';
+              files.appendChild(netHeader);
+
+              const zCard = document.createElement('div');
+              zCard.className = 'exp-file-card';
+              zCard.innerHTML = `<div class="ico-box">${NETWORK_DRIVE_Z_SVG}</div><span class="lbl">Department (\\\\192.168.54.10) (Z:)</span><span class="sub-lbl">Mapped Network Drive</span>`;
+              zCard.ondblclick = () => navTo('Z:');
+              zCard.onclick = () => navTo('Z:');
+              files.appendChild(zCard);
+            }
+            return;
+          }
+
+          // 2. UNC PATHS: \\ipOrDomain (lists all visible shares) OR \\ipOrDomain\shareFolder
+          if (locNorm.startsWith('\\\\')) {
+            const parts = locNorm.slice(2).split('\\').filter(Boolean);
+            const host = parts[0] || '';
+            const share = parts[1] || '';
+
+            if (!host || !resolveUncHost(host)) {
+              showAlert(`Windows cannot access ${locNorm}. Check your client IP (192.168.54.11), DNS (192.168.54.10), and server connectivity.`);
+              return;
+            }
+
+            if (!canClientAccessDomainResources()) {
+              showAlert(`Access Denied on ${locNorm}: You must join parreno.com and sign in with a domain account (e.g., PARRENO\\SysAd).`);
+              return;
+            }
+
+            // Host-only UNC (e.g., \\192.168.54.10 or \\parreno.com) -> list all non-hidden shares
+            if (!share) {
+              const visibleShares = Object.values(S.shares).filter((sh) => !sh.name.endsWith('$'));
+              if (S.dc === 1) {
+                visibleShares.push({ name: 'NETLOGON', path: 'C:\\Windows\\SYSVOL\\sysvol\\parreno.com\\SCRIPTS' });
+                visibleShares.push({ name: 'SYSVOL', path: 'C:\\Windows\\SYSVOL\\sysvol' });
+              }
+
+              if (!visibleShares.length) {
+                showAlert(`Connected to \\\\${host}, but no shared folders exist yet.`, true);
+                return;
+              }
+
+              showAlert(`Connected to \\\\${host} — Showing available shared folders:`, true);
+              visibleShares.forEach((sh) => {
+                const card = document.createElement('div');
+                card.className = 'exp-file-card';
+                card.innerHTML = `<div class="ico-box"><span style="font-size:28px;">📂</span></div><span class="lbl">${escapeHtml(sh.name)}</span><span class="sub-lbl">Shared Folder</span>`;
+                card.ondblclick = () => navTo(`\\\\${host}\\${sh.name}`);
+                card.onclick = () => navTo(`\\\\${host}\\${sh.name}`);
+                files.appendChild(card);
+              });
+              return;
+            }
+
+            // Specific share path: \\ipOrDomain\shareName
+            const shareLow = share.toLowerCase();
+            if (shareLow === 'mysharedfolder') {
+              if (!S.shares['mysharedfolder']) {
+                showAlert(`Windows cannot find ${locNorm}. Create mySharedFolder on the server first.`);
+                return;
+              }
+              S.cliShareTested = true;
+              saveLabState();
+              refreshGuidanceUI();
+              showAlert(`Connected to ${locNorm} (Domain authenticated as ${S.cliUser}).`, true);
+              ['iisstart.htm', 'index.html'].forEach((fname) => {
+                const card = document.createElement('div');
+                card.className = 'exp-file-card';
+                card.innerHTML = `<div class="ico-box"><span style="font-size:28px;">📄</span></div><span class="lbl">${fname}</span><span class="sub-lbl">IIS Web File</span>`;
+                files.appendChild(card);
+              });
+              return;
+            }
+
+            if (shareLow === 'department$' || shareLow === 'department') {
+              if (!S.shares['department$']) {
+                showAlert(`Windows cannot find ${locNorm}.`);
+                return;
+              }
+              navTo('Z:');
+              return;
+            }
+
+            if (shareLow === 'sysvol' || shareLow === 'netlogon') {
+              showAlert(`Connected to ${locNorm}.`, true);
+              const card = document.createElement('div');
+              card.className = 'exp-file-card';
+              card.innerHTML = `<div class="ico-box"><span style="font-size:28px;">📁</span></div><span class="lbl">parreno.com</span><span class="sub-lbl">Domain Policies</span>`;
+              files.appendChild(card);
+              return;
+            }
+
+            showAlert(`Windows cannot access ${locNorm}. The network name cannot be found.`);
+            return;
+          }
+
+          // 3. MAPPED NETWORK DRIVE Z: (Department$)
+          if (locLow === 'z:' || locLow === 'z:\\') {
+            if (!hasDriveZ()) {
+              showAlert('Z: drive is not mapped yet. Sign in as PARRENO\\Admin1 or PARRENO\\Staff1 and run gpupdate /force.');
+              return;
+            }
+
+            const newBtn = document.createElement('button');
+            newBtn.className = 'exp-tool-btn';
+            newBtn.textContent = '+ New File';
+            newBtn.onclick = () => {
+              if (isStaff1()) {
+                S.cliStaffReadTested = true;
+                saveLabState();
+                refreshGuidanceUI();
+                showAlert('Destination Folder Access Denied: Staff1 has Read-Only permissions on Department (Z:).');
+                return;
+              }
+              const name = `AdminNote_${S.deptFiles.length + 1}.txt`;
+              S.deptFiles.push(name);
+              S.cliAdminDeptTested = true;
+              saveLabState();
+              refreshGuidanceUI();
+              renderExplorer();
+            };
+
+            const editBtn = document.createElement('button');
+            editBtn.className = 'exp-tool-btn';
+            editBtn.textContent = 'Edit Selected / First File';
+            editBtn.onclick = () => {
+              if (isStaff1()) {
+                S.cliStaffReadTested = true;
+                saveLabState();
+                refreshGuidanceUI();
+                showAlert('Access Denied: Staff1 cannot modify files in Department (Z:).');
+                return;
+              }
+              S.cliAdminDeptTested = true;
+              saveLabState();
+              refreshGuidanceUI();
+              showAlert('File edited successfully with Admin1 Full Access.', true);
+            };
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'exp-tool-btn';
+            delBtn.textContent = 'Delete Last File';
+            delBtn.onclick = () => {
+              if (isStaff1()) {
+                S.cliStaffReadTested = true;
+                saveLabState();
+                refreshGuidanceUI();
+                showAlert('File Access Denied: Staff1 cannot delete files in Department (Z:).');
+                return;
+              }
+              if (S.deptFiles.length > 0) S.deptFiles.pop();
+              S.cliAdminDeptTested = true;
+              saveLabState();
+              refreshGuidanceUI();
+              renderExplorer();
+            };
+
+            bar.append(newBtn, editBtn, delBtn);
+
+            S.deptFiles.forEach((fname) => {
+              const card = document.createElement('div');
+              card.className = 'exp-file-card';
+              card.innerHTML = `<div class="ico-box"><span style="font-size:28px;">📝</span></div><span class="lbl">${escapeHtml(fname)}</span><span class="sub-lbl">${isStaff1() ? 'Read-Only' : 'Full Control'}</span>`;
+              card.onclick = () => {
+                if (isStaff1()) {
+                  S.cliStaffReadTested = true;
+                  saveLabState();
+                  refreshGuidanceUI();
+                  showAlert(`Opened "${fname}" in Read-Only mode as Staff1.`, true);
+                }
+              };
+              files.appendChild(card);
+            });
+            return;
+          }
+
+          // 4. DOCUMENTS & DESKTOP (Green Sync Folder Redirection)
+          if (locLow === 'documents' || locLow === 'desktop') {
+            const folderKey = locLow === 'documents' ? 'Documents' : 'Desktop';
+            const userKey = isStaff1() ? 'Staff1' : 'Admin1';
+            const list = hasRedir() ? S.redirFiles[userKey][folderKey] : [];
+
+            const addTestBtn = document.createElement('button');
+            addTestBtn.className = 'exp-tool-btn';
+            addTestBtn.textContent = `+ Create Test File in ${folderKey}`;
+            addTestBtn.onclick = () => {
+              if (!hasRedir()) {
+                showAlert('Folder Redirection is not active yet. Sign in as Staff1/Admin1 and run gpupdate /force.');
+                return;
+              }
+              const fname = `${folderKey.toLowerCase()}_test_${list.length + 1}.txt`;
+              S.redirFiles[userKey][folderKey].push(fname);
+              if (S.redirFiles.Staff1.Documents.length > 0 && S.redirFiles.Staff1.Desktop.length > 0) {
+                S.cliFolderRedirTested = true;
+              }
+              saveLabState();
+              refreshGuidanceUI();
+              renderExplorer();
+            };
+            bar.appendChild(addTestBtn);
+
+            if (hasRedir()) {
+              showAlert(`Folder Redirection Active (Green Sync Icon): \\\\192.168.54.10\\Redirected$\\${userKey}\\${folderKey}`, true);
+            }
+
+            list.forEach((fname) => {
+              const card = document.createElement('div');
+              card.className = 'exp-file-card';
+              card.innerHTML = `<div class="ico-box"><span style="font-size:28px;">📄</span></div><span class="lbl">${escapeHtml(fname)}</span><span class="sub-lbl">Synced to Server</span>`;
+              files.appendChild(card);
+            });
+            return;
+          }
+
+          showAlert(`Folder "${currentLoc}" is empty.`, true);
+        }
+
+        renderExplorer();
+      });
+    }
+
+    // ==================== STATE-DRIVEN MILESTONES (AUTO-SKIP COMPLETED STEPS) ====================
+    function getSconfigTarget(optNum, promptMsg, fallbackMsg) {
+      const optEl = document.querySelector(`#out .sc-line[data-opt="${optNum}"]`);
+      if (srvMode === 'sc' && optEl) {
+        return { sel: `#out .sc-line[data-opt="${optNum}"]`, msg: promptMsg, alignRight: true };
+      }
+      return { sel: '#in', msg: fallbackMsg };
+    }
+
+    function getMilestones() {
+      const act1Steps = [
+        {
+          id: 'a1_tz',
+          tab: 0,
+          title: 'Initial Setup: Timezone (GMT +8)',
+          desc: 'In sconfig, open Date and Time (option 9) and set the timezone to (UTC+08:00).',
+          getTarget: () => {
+            if (document.getElementById('tz-sel')) {
+              return { sel: '#tz-sel', msg: 'Select (UTC+08:00) Kuala Lumpur, Singapore, Manila (GMT +8) and click OK.' };
+            }
+            return getSconfigTarget('9', 'Type 9 and press Enter to open Date and Time settings.', 'Confirm the prompt to return to sconfig.');
+          },
+          done: () => S.tz === 480
+        },
+        {
+          id: 'a1_net',
+          tab: 0,
+          title: 'Initial Setup: Static IP & DNS',
+          desc: 'In sconfig Network Settings (8 -> 1), set Static IP 192.168.54.10, Gateway 192.168.54.1, and DNS 192.168.54.10.',
+          getTarget: () => {
+            if (srvMode === 'sc') {
+              if (scScreen === 'main') {
+                return getSconfigTarget('8', 'Type 8 and press Enter to open Network settings.', 'Type 8 in sconfig.');
+              }
+              if (scScreen === 'net-adapters') {
+                return getSconfigTarget('1', 'Type 1 and press Enter to select Ethernet0 — Your adapter.', 'Select adapter 1.');
+              }
+              if (scScreen === 'net-adapter-menu') {
+                const needIp = !(S.dhcp === 0 && S.addr === '192.168.54.10' && S.gw === '192.168.54.1');
+                if (needIp) {
+                  return getSconfigTarget('1', 'Type 1 to set Static IP 192.168.54.10, Subnet Mask, and Gateway 192.168.54.1.', 'Type 1 to configure adapter address.');
+                }
+                return getSconfigTarget('2', 'Type 2 to set Preferred DNS server to 192.168.54.10.', 'Type 2 to set DNS server.');
+              }
+            }
+            return { sel: '#in', msg: 'Enter the requested IPv4 address, Subnet Mask, Default Gateway (required), or DNS IP.' };
+          },
+          done: () => S.dhcp === 0 && S.addr === '192.168.54.10' && S.gw === '192.168.54.1' && S.dns === '192.168.54.10'
+        },
+        {
+          id: 'a1_rd',
+          tab: 0,
+          title: 'Initial Setup: Enable Remote Desktop',
+          desc: 'In sconfig option 7, enable Remote Desktop (more secure clients only).',
+          getTarget: () => {
+            if (srvMode === 'sc' && scScreen === 'main') {
+              return getSconfigTarget('7', 'Type 7 and press Enter to open Remote Desktop settings.', 'Type 7 in sconfig.');
+            }
+            if (srvMode === 'sc' && scScreen === 'rd-menu') {
+              return getSconfigTarget('1', 'Type 1 to enable Remote Desktop for more secure clients only.', 'Type 1 to enable Remote Desktop.');
+            }
+            return { sel: '#in', msg: 'Press Enter to return to sconfig.' };
+          },
+          done: () => S.rd === 1
+        },
+        {
+          id: 'a1_name',
+          tab: 0,
+          title: 'Initial Setup: Computer Name & Restart',
+          desc: 'In sconfig option 2, set a new computer name and restart the server.',
+          getTarget: () => {
+            if (srvMode === 'sc' && scScreen === 'main') {
+              return getSconfigTarget('2', 'Type 2 and press Enter to change the Computer Name.', 'Type 2 in sconfig.');
+            }
+            return { sel: '#in', msg: 'Enter the new computer name (e.g., DC01) and confirm Restart (Y).' };
+          },
+          done: () => S.nameChanged === true
+        },
+        {
+          id: 'a1_localuser',
+          tab: 0,
+          title: 'CLI: Create Local Admin User (SysAd)',
+          desc: 'Exit sconfig to PowerShell (option 15) and create local user SysAd inside Administrators.',
+          getTarget: () => {
+            if (srvMode === 'sc') {
+              return getSconfigTarget('15', 'Type 15 and press Enter to exit sconfig to PowerShell.', 'Type 15 in sconfig.');
+            }
+            return { sel: '#in', msg: 'Create local user SysAd and add SysAd to the Administrators group.' };
+          },
+          done: () => Boolean(S.users['SysAd'] && S.users['SysAd'].a === 1)
+        },
+        {
+          id: 'a1_features',
+          tab: 0,
+          title: 'CLI: Install Roles & Promote Forest',
+          desc: 'Install AD-Domain-Services, Web-Server, GPMC, FS-FileServer, then promote parreno.com.',
+          getTarget: () => {
+            if (srvMode === 'sc') {
+              return getSconfigTarget('15', 'Type 15 and press Enter to open PowerShell.', 'Type 15 in sconfig.');
+            }
+            return { sel: '#in', msg: 'Install the 4 required Windows features and promote parreno.com with DNS.' };
+          },
+          done: () => S.adds === 1 && S.web === 1 && S.gpmc === 1 && S.fs === 1 && S.dc === 1
+        },
+        {
+          id: 'a1_share_iis',
+          tab: 0,
+          title: 'CLI: Share Folder & IIS index.html',
+          desc: 'Share C:\\inetpub\\wwwroot as mySharedFolder and edit index.html in wwwroot.',
+          getTarget: () => {
+            if (srvMode === 'sc') {
+              return getSconfigTarget('15', 'Type 15 and press Enter to open PowerShell after reboot.', 'Type 15 in sconfig.');
+            }
+            if (document.getElementById('srv-notepad-area')) {
+              return { sel: '#srv-notepad-save', msg: 'Edit your HTML skeleton and click Save (Ctrl+S).' };
+            }
+            return { sel: '#in', msg: 'Create mySharedFolder, navigate to \\inetpub\\wwwroot, and edit index.html.' };
+          },
+          done: () => Boolean(S.shares['mysharedfolder'] && S.indexEdited === 1)
+        },
+        {
+          id: 'a1_cli_net',
+          tab: 1,
+          title: 'Client Side: IPv4 Setup & Ping Server',
+          desc: 'Configure client IP 192.168.54.11, Gateway 192.168.54.1, DNS 192.168.54.10, and ping 192.168.54.10.',
+          getTarget: () => {
+            if (!document.getElementById('w11-lock').classList.contains('hidden')) {
+              return { sel: '.lock-submit', msg: 'Sign in to the Windows 11 client desktop first.' };
+            }
+            if (!isClientIpReady()) {
+              if (document.getElementById('cp-save-btn')) {
+                return { sel: '#cp-save-btn', msg: 'Set IP 192.168.54.11, Gateway 192.168.54.1, and DNS 192.168.54.10, then click OK.' };
+              }
+              return { sel: '#ico-net', msg: 'Open Network & IPv4 on the Windows 11 desktop.' };
+            }
+            if (document.getElementById('cli-cmd-input')) {
+              return { sel: '#cli-cmd-input', msg: 'Ping the server IP (192.168.54.10) to verify connectivity.' };
+            }
+            return { sel: '#ico-cmd', msg: 'Open Command Prompt and ping 192.168.54.10.' };
+          },
+          done: () => isClientIpReady() && S.cliPingDone
+        },
+        {
+          id: 'a1_cli_dom',
+          tab: 1,
+          title: 'Client Side: Join Domain & Test Share',
+          desc: 'Run sysdm.cpl to join parreno.com, sign in as PARRENO\\SysAd, and open \\\\192.168.54.10 or \\\\192.168.54.10\\mySharedFolder.',
+          getTarget: () => {
+            if (!S.cliDomainJoined) {
+              if (document.getElementById('dom-check-btn')) {
+                return { sel: '#dom-check-btn', msg: 'Enter parreno.com, then check the client network before entering domain credentials.' };
+              }
+              if (document.getElementById('dom-join-btn')) {
+                return { sel: '#dom-join-btn', msg: 'Enter valid SysAd credentials, then click Join Domain.' };
+              }
+              if (document.getElementById('run-ok-btn')) {
+                return { sel: '#run-ok-btn', msg: 'Click OK to launch sysdm.cpl.' };
+              }
+              return { sel: '#ico-run', msg: 'Open Run (sysdm.cpl) to join parreno.com.' };
+            }
+            if (!document.getElementById('w11-lock').classList.contains('hidden') || !S.cliUser.toUpperCase().startsWith('PARRENO\\')) {
+              if (!document.getElementById('w11-lock').classList.contains('hidden')) {
+                return { sel: '.lock-submit', msg: 'Sign in with your domain account PARRENO\\SysAd.' };
+              }
+              return { sel: '#w11-start-btn', msg: 'Sign out and log in as PARRENO\\SysAd.' };
+            }
+            if (document.getElementById('exp-go-btn')) {
+              return { sel: '#exp-path-in', msg: 'Enter \\\\192.168.54.10\\mySharedFolder (or \\\\parreno.com\\mySharedFolder) and click Go.' };
+            }
+            return { sel: '#ico-exp', msg: 'Open File Explorer to verify \\\\192.168.54.10\\mySharedFolder.' };
+          },
+          done: () => S.cliDomainJoined && S.cliShareTested
+        }
+      ];
+
+      const act2Steps = [
+        {
+          id: 'a2_ou',
+          tab: 0,
+          title: 'Server Side: Create Admin & Staff OUs',
+          desc: 'In PowerShell, create Organizational Units named Admin and Staff inside DC=parreno,DC=com.',
+          getTarget: () => {
+            if (srvMode === 'sc') {
+              return getSconfigTarget('15', 'Type 15 and press Enter to open PowerShell.', 'Type 15 in sconfig.');
+            }
+            return { sel: '#in', msg: 'Create the Admin and Staff Organizational Units inside DC=parreno,DC=com.' };
+          },
+          done: () => S.ous.some((o) => o.toLowerCase() === 'admin') && S.ous.some((o) => o.toLowerCase() === 'staff')
+        },
+        {
+          id: 'a2_users',
+          tab: 0,
+          title: 'Server Side: Create Admin1 & Staff1 Users',
+          desc: 'Create Admin1 inside OU=Admin and Staff1 inside OU=Staff with passwords enabled.',
+          getTarget: () => ({ sel: '#in', msg: 'Create AD users Admin1 (in OU=Admin) and Staff1 (in OU=Staff).' }),
+          done: () => Boolean(adUserKey('Admin1') && adUserKey('Staff1'))
+        },
+        {
+          id: 'a2_shares',
+          tab: 0,
+          title: 'Server Side: Create Folders & SMB Shares',
+          desc: 'Create C:\\Shares\\Redirected (with Admin1/Staff1 subfolders) and C:\\Shares\\Department, then share as Redirected$ and Department$.',
+          getTarget: () => ({ sel: '#in', msg: 'Create the C:\\Shares folder tree and publish Redirected$ and Department$ SMB shares.' }),
+          done: () => Boolean(S.shares['redirected$'] && S.shares['department$'])
+        },
+        {
+          id: 'a2_ntfs',
+          tab: 0,
+          title: 'Server Side: Set NTFS Permissions (icacls --%)',
+          desc: 'Run takeown / icacls /reset on C:\\Shares and apply --% /grant rules for Redirected, Admin1, Staff1, and Department.',
+          getTarget: () => ({ sel: '#in', msg: 'Take ownership, reset ACLs, and apply icacls --% /grant permissions to all 4 folders.' }),
+          done: () => S.ntfs.ownershipReset && S.ntfs.redirectedMain && S.ntfs.admin1 && S.ntfs.staff1 && S.ntfs.department
+        },
+        {
+          id: 'a2_gpo_create',
+          tab: 0,
+          title: 'Server Side: Create & Link 4 GPOs',
+          desc: 'Create Admin-FolderRedirection, Staff-FolderRedirection, Admin-DriveMap, and Staff-DriveMap and link them to Admin and Staff OUs.',
+          getTarget: () => ({ sel: '#in', msg: 'Create all 4 GPOs and link them to OU=Admin and OU=Staff.' }),
+          done: () => S.gpos.length >= 4 && S.gpLinks.length >= 4
+        },
+        {
+          id: 'a2_gpo_script',
+          tab: 0,
+          title: 'Server Side: Configure GPOs via setup-gpo.ps1',
+          desc: 'Open notepad.exe ~\\setup-gpo.ps1, save the GPO script, and run it with powershell -ExecutionPolicy Bypass -File ~\\setup-gpo.ps1.',
+          getTarget: () => {
+            if (document.getElementById('srv-notepad-save')) {
+              return { sel: '#srv-notepad-save', msg: 'Review the script and click Save (Ctrl+S).' };
+            }
+            return { sel: '#in', msg: S.gpoScriptSaved ? 'Execute ~\\setup-gpo.ps1 in PowerShell.' : 'Open notepad.exe ~\\setup-gpo.ps1 to save the GPO script.' };
+          },
+          done: () => S.gpoConfigured === true
+        },
+        {
+          id: 'a2_cli_admin',
+          tab: 1,
+          title: 'Client Side: Test Admin1 Z: Drive Access',
+          desc: 'Sign in as PARRENO\\Admin1, run gpupdate /force, and create/delete a test file in Department (Z:).',
+          getTarget: () => {
+            if (S.cliUser !== 'PARRENO\\Admin1') {
+              if (!document.getElementById('w11-lock').classList.contains('hidden')) {
+                return { sel: '.lock-submit', msg: 'Sign in as PARRENO\\Admin1.' };
+              }
+              if (!document.getElementById('w11-start').classList.contains('hidden')) {
+                return { sel: '#btn-signout', msg: 'Click Sign out to switch user to PARRENO\\Admin1.' };
+              }
+              return { sel: '#w11-start-btn', msg: 'Open Start and sign out so you can log in as PARRENO\\Admin1.' };
+            }
+            if (!S.cliGpUpdatedAdmin) {
+              if (document.getElementById('cli-cmd-input')) {
+                return { sel: '#cli-cmd-input', msg: 'Run gpupdate /force to map Department (Z:).' };
+              }
+              return { sel: '#ico-cmd', msg: 'Open Command Prompt and run gpupdate /force.' };
+            }
+            if (document.getElementById('exp-go-btn')) {
+              return { sel: '#exp-toolbar', msg: 'Open Department (Z:) and create or delete a file to verify Full Access.' };
+            }
+            return { sel: '#ico-exp', msg: 'Open File Explorer and check Department (Z:).' };
+          },
+          done: () => S.cliAdminDeptTested === true
+        },
+        {
+          id: 'a2_cli_staff',
+          tab: 1,
+          title: 'Client Side: Test Staff1 Read-Only & Redirection',
+          desc: 'Sign in as PARRENO\\Staff1, run gpupdate /force, verify Read-Only on Z:, and create test files in Documents & Desktop (green sync icon).',
+          getTarget: () => {
+            if (S.cliUser !== 'PARRENO\\Staff1') {
+              if (!document.getElementById('w11-lock').classList.contains('hidden')) {
+                return { sel: '.lock-submit', msg: 'Sign in as PARRENO\\Staff1.' };
+              }
+              if (!document.getElementById('w11-start').classList.contains('hidden')) {
+                return { sel: '#btn-signout', msg: 'Click Sign out to switch user to PARRENO\\Staff1.' };
+              }
+              return { sel: '#w11-start-btn', msg: 'Open Start and sign out so you can log in as PARRENO\\Staff1.' };
+            }
+            if (!S.cliGpUpdatedStaff) {
+              if (document.getElementById('cli-cmd-input')) {
+                return { sel: '#cli-cmd-input', msg: 'Run gpupdate /force as Staff1.' };
+              }
+              return { sel: '#ico-cmd', msg: 'Open Command Prompt and run gpupdate /force.' };
+            }
+            if (document.getElementById('exp-go-btn')) {
+              return { sel: '#exp-sidebar', msg: 'Test Read-Only on Z:, then create test files in Documents and Desktop.' };
+            }
+            return { sel: '#ico-exp', msg: 'Open File Explorer to test Z: Read-Only and Folder Redirection.' };
+          },
+          done: () => S.cliStaffReadTested && S.cliFolderRedirTested
+        }
+      ];
+
+      if (activityMode === 'act1') return act1Steps;
+      if (activityMode === 'act2') return act2Steps;
+      return [...act1Steps, ...act2Steps];
+    }
+
+    function getCurrentMilestone() {
+      const steps = getMilestones();
+      const nextIdx = steps.findIndex((st) => !st.done());
+      if (nextIdx === -1) {
+        return { step: null, index: steps.length, total: steps.length, completedAll: true };
+      }
+      return { step: steps[nextIdx], index: nextIdx, total: steps.length, completedAll: false };
+    }
+
+    // ==================== INTERACTIVE GUIDE & HEADER SYNC ====================
+    function toggleSideMenu(e) {
+      if (e) e.stopPropagation();
+      $('#sp').classList.toggle('open');
+    }
+
+    function toggleInteractiveGuide() {
+      setInteractiveGuide(!guideEnabled);
+    }
+
+    function setInteractiveGuide(enabled) {
+      guideEnabled = Boolean(enabled);
+      $('#guide-checkbox').checked = guideEnabled;
+      saveLabState();
+      refreshGuidanceUI();
+    }
+
+    function refreshGuidanceUI() {
+      if (!activityMode) return;
+      document.querySelectorAll('.sc-line.guide-highlight').forEach((el) => el.classList.remove('guide-highlight'));
+
+      const { step, index, total, completedAll } = getCurrentMilestone();
+
+      const modeName = activityMode === 'act1' ? 'ACTIVITY 1' : activityMode === 'act2' ? 'ACTIVITY 2' : 'EXAM PRACTICE';
+      $('#obj-track-label').textContent = `${modeName} • OBJECTIVE`;
+      $('#obj-step-count').textContent = completedAll ? 'DONE' : `${index + 1} / ${total}`;
+      $('#obj-progress-fill').style.width = `${Math.round((index / total) * 100)}%`;
+
+      if (completedAll) {
+        $('#obj-step-title').textContent = 'All Lab Milestones Completed!';
+        $('#obj-step-desc').textContent = 'Every server and client verification step in this track is complete.';
+      } else {
+        $('#obj-step-title').textContent = step.title;
+        $('#obj-step-desc').textContent = step.desc;
+      }
+
+      const callout = $('#guide-callout');
+      const pill = $('#header-guide-pill');
+      $('#guide-checkbox').checked = guideEnabled;
+
+      if (guideEnabled) {
+        callout.classList.add('hidden');
+        pill.classList.add('active');
+        pill.textContent = 'Disable Interactive Guide';
+      } else {
+        callout.classList.remove('hidden');
+        pill.classList.remove('active');
+        pill.textContent = 'Interactive Guide: OFF';
+      }
+
+      const cursor = $('#virtual-cursor');
+      if (!guideEnabled) {
+        cursor.classList.add('hidden');
+        return;
+      }
+
+      cursor.classList.remove('hidden');
+      const tagEl = $('#cursor-tag');
+      const msgEl = $('#cursor-msg');
+
+      if (completedAll) {
+        tagEl.textContent = 'Track Complete';
+        msgEl.textContent = 'All tasks verified! Open the menu to switch tracks or reset the lab.';
+        positionCursorAt('#mn', false);
+        return;
+      }
+
+      if (step.tab !== activeTab) {
+        const tabSelector = step.tab === 0 ? '#t0' : '#t1';
+        tagEl.textContent = step.tab === 0 ? 'Switch to Server' : 'Switch to Client';
+        msgEl.textContent = step.tab === 0
+          ? 'Click the Windows Server 2025 tab to continue server tasks.'
+          : 'Click the Windows 11 Client tab to perform client-side verification.';
+        positionCursorAt(tabSelector, false);
+      } else {
+        const targetInfo = step.getTarget();
+        const targetEl = document.querySelector(targetInfo.sel);
+        if (targetEl && targetEl.classList.contains('sc-line')) {
+          targetEl.classList.add('guide-highlight');
+        }
+        tagEl.textContent = `Step ${index + 1} Pointer`;
+        msgEl.textContent = targetInfo.msg;
+        positionCursorAt(targetInfo.sel, Boolean(targetInfo.alignRight));
+      }
+    }
+
+    function positionCursorAt(selector, alignRight = false) {
+      const cursor = $('#virtual-cursor');
+      const target = document.querySelector(selector);
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) return;
+
+      const anchorX = alignRight
+        ? rect.right + 8
+        : rect.left + Math.min(rect.width * 0.35, 42);
+      const anchorY = rect.top + Math.min(rect.height * 0.5, 14);
+
+      const clampedLeft = Math.min(window.innerWidth - 305, Math.max(10, anchorX));
+      const clampedTop = Math.min(window.innerHeight - 105, Math.max(42, anchorY));
+
+      cursor.style.left = clampedLeft + 'px';
+      cursor.style.top = clampedTop + 'px';
+    }
+
+    // ==================== DRAGGABLE FLOATING OBJECTIVE TRACKER ====================
+    (function initObjectiveDrag() {
+      const note = $('#objective-note');
+      const handle = $('#obj-header');
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let startLeft = 0;
+      let startTop = 0;
+
+      handle.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        handle.setPointerCapture(e.pointerId);
+        const rect = note.getBoundingClientRect();
+        note.style.right = 'auto';
+        note.style.left = rect.left + 'px';
+        note.style.top = rect.top + 'px';
+        startX = e.clientX;
+        startY = e.clientY;
+        startLeft = rect.left;
+        startTop = rect.top;
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const maxLeft = Math.max(8, window.innerWidth - note.offsetWidth - 8);
+        const maxTop = Math.max(42, window.innerHeight - note.offsetHeight - 8);
+        const nextLeft = Math.min(maxLeft, Math.max(8, startLeft + (e.clientX - startX)));
+        const nextTop = Math.min(maxTop, Math.max(42, startTop + (e.clientY - startY)));
+        note.style.left = nextLeft + 'px';
+        note.style.top = nextTop + 'px';
+      });
+
+      handle.addEventListener('pointerup', () => {
+        dragging = false;
+      });
+    })();
+
+    // ==================== GLOBAL LISTENERS & BOOTSTRAP ====================
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#sp') && !e.target.closest('#mn')) {
+        $('#sp').classList.remove('open');
+      }
+      if (!e.target.closest('#w11-start') && !e.target.closest('#w11-start-btn')) {
+        closeStartMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r' && activeTab === 1) {
+        e.preventDefault();
+        openClientRun();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      document.querySelectorAll('#cli .w11-win').forEach(keepClientWindowVisible);
+      refreshGuidanceUI();
+    });
+    TERM.addEventListener('scroll', () => {
+      if (guideEnabled) refreshGuidanceUI();
+    });
+
+    function updateClock() {
+      const d = new Date();
+      $('#w11-clock').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    // Restore saved session if present; otherwise show Activity Mode selector
+    if (loadLabState()) {
+      selectActivityMode(activityMode);
+    }
+  </script>
 </body>
-
 </html>

@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System-AD Guide by @devencii.cd</title>
+  <!-- Monochrome Black & White Stacked Database Cylinder SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='5' fill='%23ffffff'/%3E%3Cellipse cx='12' cy='6.5' rx='7' ry='2.8' fill='%23ffffff' stroke='%23111111' stroke-width='2'/%3E%3Cpath d='M5 6.5v5.5c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V6.5' stroke='%23111111' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M5 12v5.5c0 1.55 3.13 2.8 7 2.8s7-1.25 7-2.8V12' stroke='%23111111' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    /* ==================== RESET & 80%-STYLE ZOOMED-OUT BASE ==================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 13.2px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fafafa;
+      color: #18181b;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: #18181b;
+      color: #ffffff;
+    }
+
+    code, pre, .font-mono-code {
+      font-family: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== WHITEBOARD CATALOG VIEW ==================== */
+    .whiteboard-surface {
+      background-color: #fafafa;
+      background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+      background-size: 24px 24px;
+      min-height: 100vh;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem 1.5rem 3rem;
+    }
+
+    .container-catalog {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .catalog-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid #e4e4e7;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #71717a;
+      margin: 0 0 0.45rem 0;
+    }
+
+    .catalog-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #18181b;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .catalog-subtitle {
+      font-size: 0.95rem;
+      color: #71717a;
+      margin: 0;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+      margin: 2.5rem 0;
+    }
+
+    @media (max-width: 720px) {
+      .catalog-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .clean-card {
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 1rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 8px 24px -6px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+    }
+
+    .catalog-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .catalog-card:hover {
+      transform: translateY(-3px);
+      border-color: #18181b;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-banner-wrap {
+      padding: 1rem;
+      background: rgba(250, 250, 250, 0.7);
+      border-bottom: 1px solid #e4e4e7;
+    }
+
+    .card-banner-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+    }
+
+    .card-body {
+      padding: 1.5rem 1.75rem;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-meta-text {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #71717a;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #18181b;
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      padding: 0.15rem 0.65rem;
+      border-radius: 9999px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #18181b;
+    }
+
+    .card-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #18181b;
+      margin: 0 0 0.65rem 0;
+    }
+
+    .card-desc {
+      font-size: 0.95rem;
+      color: #52525b;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .inline-code {
+      font-size: 0.85em;
+      color: #27272a;
+      background: #f4f4f5;
+      padding: 0.1rem 0.4rem;
+      border-radius: 0.25rem;
+    }
+
+    .card-footer {
+      padding: 0.5rem 1.75rem 1.75rem;
+    }
+
+    .card-cta {
+      width: 100%;
+      padding: 0.75rem 1.25rem;
+      border-radius: 0.75rem;
+      background: #18181b;
+      color: #ffffff;
+      font-size: 0.925rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background-color 0.15s ease;
+    }
+
+    .catalog-card:hover .card-cta {
+      background: #27272a;
+    }
+
+    .catalog-card:hover .cta-arrow {
+      transform: translateX(4px);
+    }
+
+    .cta-arrow {
+      font-size: 1.1rem;
+      line-height: 1;
+      transition: transform 0.15s ease;
+    }
+
+    .catalog-footer {
+      padding-top: 1.5rem;
+      border-top: 1px solid #e4e4e7;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: #71717a;
+    }
+
+    /* ==================== SLIDESHOW GUIDE VIEW ==================== */
+    #guideView {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #fafafa;
+    }
+
+    .top-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid #e4e4e7;
+    }
+
+    .navbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #3f3f46;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-pill-btn:hover {
+      color: #18181b;
+      background: #f4f4f5;
+      border-color: #d4d4d8;
+    }
+
+    .step-indicator-box {
+      text-align: center;
+    }
+
+    .act-badge {
+      display: block;
+      font-size: 0.75rem;
+      color: #71717a;
+    }
+
+    .step-counter {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #18181b;
+    }
+
+    /* Jump Dropdown */
+    .jump-wrapper {
+      position: relative;
+    }
+
+    .chevron-icon {
+      width: 1rem;
+      height: 1rem;
+      color: #71717a;
+      transition: transform 0.15s ease;
+    }
+
+    .rotate-180 {
+      transform: rotate(180deg);
+    }
+
+    .jump-dropdown {
+      position: absolute;
+      right: 0;
+      margin-top: 0.5rem;
+      width: 20rem;
+      max-width: 88vw;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 0.75rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+      padding: 0.4rem 0;
+      z-index: 50;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .jump-dropdown-header {
+      padding: 0.5rem 0.9rem;
+      border-bottom: 1px solid #f4f4f5;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #a1a1aa;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .jump-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 0.6rem 0.9rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .jump-item:hover {
+      background: #fafafa;
+    }
+
+    .jump-item.active {
+      background: #f4f4f5;
+    }
+
+    .jump-num {
+      font-size: 0.75rem;
+      color: #a1a1aa;
+      margin-top: 0.15rem;
+      width: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .jump-text-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .jump-item-title {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #3f3f46;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .jump-item.active .jump-item-title {
+      font-weight: 600;
+      color: #18181b;
+    }
+
+    .jump-item-phase {
+      font-size: 0.72rem;
+      color: #a1a1aa;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: #f4f4f5;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #18181b;
+      transition: width 0.25s ease-out;
+    }
+
+    /* Slide Stage Container */
+    .slide-main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .slide-card {
+      padding: 1.75rem 2rem;
+    }
+
+    @media (max-width: 640px) {
+      .slide-card {
+        padding: 1.25rem 1.15rem;
+      }
+    }
+
+    .slide-header {
+      padding-bottom: 1.35rem;
+      margin-bottom: 1.65rem;
+      border-bottom: 1px solid #e4e4e7;
+    }
+
+    .slide-title {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #18181b;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .slide-subtitle {
+      margin: 0.6rem 0 0 0;
+      font-size: 1.025rem;
+      color: #71717a;
+      line-height: 1.55;
+    }
+
+    .step-section {
+      margin-top: 0;
+    }
+
+    .step-section + .step-section {
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid #e4e4e7;
+    }
+
+    .step-heading-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.65rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .step-tag {
+      font-size: 0.78rem;
+      color: #52525b;
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      padding: 0.15rem 0.55rem;
+      border-radius: 0.35rem;
+    }
+
+    .step-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #18181b;
+      margin: 0;
+    }
+
+    .notes-list {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.975rem;
+      color: #52525b;
+      line-height: 1.6;
+    }
+
+    .notes-list p {
+      margin: 0;
+    }
+
+    /* ==================== TERMINAL SCREENSHOT BLOCK ==================== */
+    .ps-window {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      margin: 0.85rem 0;
+      box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.35), 0 4px 10px -2px rgba(15, 23, 42, 0.15);
+    }
+
+    .ps-titlebar {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .ps-dots-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .ps-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(113, 113, 122, 0.7);
+      display: inline-block;
+    }
+
+    .ps-win-title {
+      margin-left: 0.5rem;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      letter-spacing: 0.02em;
+    }
+
+    .copy-btn {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(71, 85, 105, 0.7);
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      color: #ffffff;
+      background: #334155;
+    }
+
+    .copy-btn.copied {
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .ps-code-body {
+      padding: 1rem 1.15rem;
+      font-size: 0.88rem;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      line-height: 1.75;
+      white-space: pre;
+    }
+
+    /* PowerShell & HTML Syntax Highlighting Tokens */
+    .ps-prompt  { color: #64748b; user-select: none; margin-right: 0.6rem; }
+    .ps-cmdlet  { color: #38bdf8; }
+    .ps-param   { color: #94a3b8; }
+    .ps-string  { color: #fbbf24; }
+    .ps-number  { color: #34d399; }
+    .ps-var     { color: #c084fc; }
+    .ps-comment { color: #64748b; font-style: italic; }
+    .ps-plain   { color: #f8fafc; }
+    .html-tag   { color: #38bdf8; }
+    .html-bracket { color: #64748b; }
+
+    /* ==================== BOTTOM CONTROLS & TOAST ==================== */
+    .bottom-nav {
+      margin-top: 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .btn-prev {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.8rem 1.4rem;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      color: #27272a;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-prev:hover:not(:disabled) {
+      border-color: #18181b;
+      color: #18181b;
+    }
+
+    .btn-prev:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .btn-next {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.8rem 1.5rem;
+      border-radius: 0.75rem;
+      background: #18181b;
+      border: 1px solid #18181b;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-next:hover {
+      background: #27272a;
+    }
+
+    .dot-indicators {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    @media (max-width: 640px) {
+      .dot-indicators {
+        display: none;
+      }
+    }
+
+    .step-dot {
+      height: 7px;
+      width: 7px;
+      border-radius: 9999px;
+      border: none;
+      background: #d4d4d8;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .step-dot:hover {
+      background: #a1a1aa;
+    }
+
+    .step-dot.active {
+      width: 22px;
+      background: #18181b;
+    }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 60;
+      background: #18181b;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.6rem 1rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      border: 1px solid #3f3f46;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d4d4d8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a1a1aa;
+    }
+
+ .author-watermark {
+  position: fixed;
+  bottom: 56px;  
+  right: 20px;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #111827;
+  opacity: 0.55; 
+  pointer-events: none;
+  user-select: none;
+  z-index: 9999;
+}
+  </style>
+</head>
+<body>
+
+  <!-- ==================== VIEW 1: WHITEBOARD CATALOG (HOME) ==================== -->
+  <main id="catalogView" class="whiteboard-surface">
+    <div class="container-catalog">
+      <!-- Minimal Header -->
+      <header class="catalog-header">
+        <div>
+          <p class="eyebrow">System Administration Whiteboard</p>
+          <h1 class="catalog-title">SysAd Lab Guide</h1>
+        </div>
+        <p class="catalog-subtitle">Select an activity module to begin (100% Offline)</p>
+      </header>
+
+      <!-- Catalog Cards -->
+      <section class="catalog-grid">
+
+        <!-- CARD 1: SysAd Act 1 -->
+        <article onclick="openGuide('act1', 0)" role="button" tabindex="0"
+                 onkeydown="if(event.key==='Enter'||event.key===' ') openGuide('act1', 0)"
+                 class="clean-card catalog-card">
+          <div>
+            <div class="card-banner-wrap">
+              <svg viewBox="0 0 600 220" class="card-banner-svg" aria-label="Act 1 Graphic">
+                <defs>
+                  <pattern id="fineGrid1" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f4f4f5" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <rect width="600" height="220" fill="url(#fineGrid1)" />
+                <rect x="44" y="54" width="96" height="112" rx="10" fill="#ffffff" stroke="#18181b" stroke-width="1.75"/>
+                <line x1="60" y1="80" x2="124" y2="80" stroke="#18181b" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="64" cy="96" r="2.5" fill="#18181b"/>
+                <line x1="74" y1="96" x2="124" y2="96" stroke="#a1a1aa" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="64" cy="112" r="2.5" fill="#18181b"/>
+                <line x1="74" y1="112" x2="124" y2="112" stroke="#a1a1aa" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="60" y="132" width="64" height="18" rx="4" fill="#18181b"/>
+                <line x1="140" y1="110" x2="196" y2="110" stroke="#18181b" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <circle cx="196" cy="110" r="3.5" fill="#18181b"/>
+                <text x="224" y="84" fill="#71717a" font-family="Consolas, monospace" font-size="12" font-weight="600" letter-spacing="1.5">MODULE 01 • SERVER &amp; CLIENT</text>
+                <text x="222" y="148" fill="#18181b" font-family="Segoe UI, sans-serif" font-size="68" font-weight="700" letter-spacing="-2">ACT 1</text>
+                <line x1="224" y1="166" x2="465" y2="166" stroke="#e4e4e7" stroke-width="1.5"/>
+              </svg>
+            </div>
+
+            <div class="card-body">
+              <div class="card-meta-row">
+                <span class="card-meta-text">9 Steps • Interactive Slides</span>
+                <span class="status-pill"><span class="status-dot"></span>Ready</span>
+              </div>
+              <h2 class="card-title">SysAd Act 1</h2>
+              <p class="card-desc">
+                Server Core initial setup (<code class="inline-code">sconfig</code>), local administrator creation, AD DS forest promotion, IIS web server, SMB file share, and client domain join.
+              </p>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div class="card-cta">
+              <span>Open Lab Guide</span>
+              <span class="cta-arrow">&rarr;</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 2: SysAd Act 2 -->
+        <article onclick="openGuide('act2', 0)" role="button" tabindex="0"
+                 onkeydown="if(event.key==='Enter'||event.key===' ') openGuide('act2', 0)"
+                 class="clean-card catalog-card">
+          <div>
+            <div class="card-banner-wrap">
+              <svg viewBox="0 0 600 220" class="card-banner-svg" aria-label="Act 2 Graphic">
+                <defs>
+                  <pattern id="fineGrid2" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f4f4f5" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <rect width="600" height="220" fill="url(#fineGrid2)" />
+                <rect x="66" y="54" width="52" height="26" rx="6" fill="#18181b"/>
+                <line x1="92" y1="80" x2="92" y2="104" stroke="#18181b" stroke-width="1.5"/>
+                <line x1="58" y1="104" x2="126" y2="104" stroke="#18181b" stroke-width="1.5"/>
+                <line x1="58" y1="104" x2="58" y2="122" stroke="#18181b" stroke-width="1.5"/>
+                <line x1="126" y1="104" x2="126" y2="122" stroke="#18181b" stroke-width="1.5"/>
+                <rect x="38" y="122" width="40" height="36" rx="6" fill="#ffffff" stroke="#18181b" stroke-width="1.75"/>
+                <rect x="106" y="122" width="40" height="36" rx="6" fill="#ffffff" stroke="#18181b" stroke-width="1.75"/>
+                <line x1="146" y1="110" x2="196" y2="110" stroke="#18181b" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <circle cx="196" cy="110" r="3.5" fill="#18181b"/>
+                <text x="224" y="84" fill="#71717a" font-family="Consolas, monospace" font-size="12" font-weight="600" letter-spacing="1.5">MODULE 02 • OUs, NTFS &amp; GPOs</text>
+                <text x="222" y="148" fill="#18181b" font-family="Segoe UI, sans-serif" font-size="68" font-weight="700" letter-spacing="-2">ACT 2</text>
+                <line x1="224" y1="166" x2="465" y2="166" stroke="#e4e4e7" stroke-width="1.5"/>
+              </svg>
+            </div>
+
+            <div class="card-body">
+              <div class="card-meta-row">
+                <span class="card-meta-text">9 Steps • Interactive Slides</span>
+                <span class="status-pill"><span class="status-dot"></span>Ready</span>
+              </div>
+              <h2 class="card-title">SysAd Act 2</h2>
+              <p class="card-desc">
+                Organizational Units, Admin1 &amp; Staff1 users, SMB shares, NTFS <code class="inline-code">icacls</code> permissions, automated GPO setup script, and client verification.
+              </p>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div class="card-cta">
+              <span>Open Lab Guide</span>
+              <span class="cta-arrow">&rarr;</span>
+            </div>
+          </div>
+        </article>
+
+      </section>
+    </div>
+
+    <div class="container-catalog">
+      <footer class="catalog-footer">
+        <span>Keyboard navigation: Use Left / Right arrow keys inside the guide.</span>
+        <span>Zero external dependencies • Offline ready</span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: SLIDESHOW LAB GUIDE ==================== -->
+  <div id="guideView" class="hidden">
+
+    <!-- Top Sticky Bar -->
+    <header class="top-navbar">
+      <div class="navbar-inner">
+        <button onclick="showCatalog()" class="nav-pill-btn">
+          <span>&larr;</span>
+          <span>Home</span>
+        </button>
+
+        <div class="step-indicator-box">
+          <span id="guideActBadge" class="act-badge">SysAd Act 1</span>
+          <span id="slideCounter" class="step-counter">Step 1 of 9</span>
+        </div>
+
+        <div class="jump-wrapper">
+          <button onclick="toggleJumpMenu(event)" id="jumpMenuBtn" class="nav-pill-btn">
+            <span>Jump to Section</span>
+            <svg id="jumpChevron" class="chevron-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div id="jumpDropdown" class="jump-dropdown hidden">
+            <div id="jumpDropdownHeader" class="jump-dropdown-header">All Act 1 Sections</div>
+            <div id="jumpListContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressBarFill" class="progress-fill" style="width: 11.11%;"></div>
+      </div>
+    </header>
+
+    <!-- Main Slide Stage -->
+    <main class="slide-main">
+      <div id="slideStage" class="clean-card slide-card"></div>
+
+      <div class="bottom-nav">
+        <button id="prevBtn" onclick="prevSlide()" class="btn-prev">
+          <span>&larr;</span>
+          <span>Previous</span>
+        </button>
+
+        <div id="dotIndicators" class="dot-indicators"></div>
+
+        <button id="nextBtn" onclick="nextSlide()" class="btn-next">
+          <span id="nextBtnLabel">Next</span>
+          <span>&rarr;</span>
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Copy Confirmation Toast -->
+  <div id="copyToast" class="copy-toast hidden">Copied to clipboard</div>
+
+  <script>
+    // ==================== COMPLETE LAB MODULES DATA (ACT 1 & ACT 2) ====================
+    const guidesData = {
+      act1: {
+        label: "SysAd Act 1",
+        dropdownTitle: "All Act 1 Sections",
+        slides: [
+          {
+            id: 1,
+            phase: "Act 1 • Server Side",
+            title: "Initial Setup (sconfig)",
+            subtitle: "Configure system timezone, static IP addressing, DNS, Remote Desktop, and computer name.",
+            sections: [
+              {
+                tag: "(9) Date & Time",
+                title: "Change Timezone to GMT +8",
+                notes: [
+                  "Open Date & Time (option 9 in sconfig) and change the timezone to (UTC+08:00) GMT +8."
+                ]
+              },
+              {
+                tag: "(8) Network Setting",
+                title: "Configure Static IPv4 & DNS Server",
+                notes: [
+                  "Select Network adapter (default #1) and configure the adapter address (#Setup#):",
+                  "• Mode: (S)tatic",
+                  "• IP Address: 192.168.54.10",
+                  "• Subnet Mask: Press Enter (default 255.255.255.0)",
+                  "• Default Gateway: 192.168.54.1",
+                  "Return to adapter settings → Set DNS servers → 192.168.54.10 (same as server IP)."
+                ]
+              },
+              {
+                tag: "(7) Remote Desktop",
+                title: "Enable Remote Desktop",
+                notes: [
+                  "Select option 7 → (E)nable → Choose More secure (Network Level Authentication)."
+                ]
+              },
+              {
+                tag: "(2) Computer Name",
+                title: "Set Computer Name & Restart",
+                notes: [
+                  "Select option 2 → Enter the new computer name → Restart the server to apply changes."
+                ]
+              }
+            ]
+          },
+          {
+            id: 2,
+            phase: "Act 1 • Server Side (CLI Commands)",
+            title: "Create Admin User",
+            subtitle: "Exit to CLI (#15 in sconfig), launch PowerShell, and create the local System Administrator account.",
+            sections: [
+              {
+                tag: "[1]",
+                title: "Create Local User 'SysAd'",
+                terminalTitle: "Windows PowerShell",
+                code: 'New-LocalUser SysAd -FullName "System Administrator" -Description "Administrator of this Computer" -Password (ConvertTo-SecureString "Global_123" -AsPlainText -Force) -PasswordNeverExpires -AccountNeverExpires\n\nNet User SysAd # -> Check admin'
+              },
+              {
+                tag: "[2]",
+                title: "Add 'SysAd' to Administrators Group",
+                terminalTitle: "Windows PowerShell",
+                code: 'Add-LocalGroupMember Administrators SysAd\n\nGet-LocalUser SysAd\n\nGet-LocalGroupMember Administrators'
+              },
+              {
+                tag: "[3]",
+                title: "Verify Local Administrators Group",
+                terminalTitle: "Windows PowerShell",
+                code: 'Net localgroup Administrators # -> check admin in group'
+              }
+            ]
+          },
+          {
+            id: 3,
+            phase: "Act 1 • Server Side (CLI Commands)",
+            title: "Install Features",
+            subtitle: "Install Active Directory Domain Services, IIS Web Server, Group Policy Management, and File Server roles.",
+            sections: [
+              {
+                tag: "[4]",
+                title: "Install Required Windows Roles & Tools",
+                terminalTitle: "Windows PowerShell",
+                code: 'Install-WindowsFeature AD-Domain-Services -IncludeManagementTools\n\nInstall-WindowsFeature Web-Server -IncludeManagementTools\n\nInstall-WindowsFeature GPMC -IncludeManagementTools\n\nInstall-WindowsFeature FS-FileServer -IncludeManagementTools',
+                notes: [
+                  "Wait for each feature installation to finish before running the next command."
+                ]
+              }
+            ]
+          },
+          {
+            id: 4,
+            phase: "Act 1 • Server Side (CLI Commands)",
+            title: "Domain Controller",
+            subtitle: "Promote the server to a new Active Directory forest and install integrated DNS.",
+            sections: [
+              {
+                tag: "[5]",
+                title: "Install AD DS Forest (parreno.com)",
+                terminalTitle: "Windows PowerShell",
+                code: 'Install-ADDSForest -DomainName "parreno.com" -DomainNetbiosName parreno -InstallDNS',
+                notes: [
+                  "Provide and confirm a SafeModeAdministratorPassword when prompted, then confirm with Y. The server will restart automatically."
+                ]
+              }
+            ]
+          },
+          {
+            id: 5,
+            phase: "Act 1 • Server Side (CLI Commands)",
+            title: "Share Folder",
+            subtitle: "Create an SMB network share pointing to the IIS web root folder.",
+            sections: [
+              {
+                tag: "[6]",
+                title: "Create & Verify SMB Share",
+                terminalTitle: "Windows PowerShell",
+                code: 'New-SmbShare -Name "mySharedFolder" -Path "C:\\inetpub\\wwwroot" -FullAccess "Everyone"\n\nGet-SmbShare # -> Check share'
+              }
+            ]
+          },
+          {
+            id: 6,
+            phase: "Act 1 • Server Side (CLI Commands)",
+            title: "Web Server",
+            subtitle: "Verify local IIS response, navigate to wwwroot, and create your custom index.html file.",
+            sections: [
+              {
+                tag: "[0 - Prone to error : skip if error]",
+                title: "Test Local HTTP Response",
+                terminalTitle: "Windows PowerShell",
+                code: 'Invoke-WebRequest http://localhost -UseBasicParsing'
+              },
+              {
+                tag: "[7] – [9]",
+                title: "Navigate to wwwroot & Edit index.html",
+                terminalTitle: "Windows PowerShell",
+                code: 'cd \\inetpub\\wwwroot\n\nls # (L not i)\n\nnotepad.exe .\\index.html',
+                secondaryTerminal: {
+                  title: "index.html (Notepad)",
+                  lang: "html",
+                  code: '<!DOCTYPE html>\n<html>\n<head>\n  <title></title>\n</head>\n<body>\n  <p></p>\n</body>\n</html>'
+                },
+                notes: [
+                  "Input the basic HTML syntax above plus the required content based on the activity, then save (Ctrl + S) and close Notepad."
+                ]
+              }
+            ]
+          },
+          {
+            id: 7,
+            phase: "Act 1 • Client Side",
+            title: "Test Connectivity to Server",
+            subtitle: "Verify network reachability between the server and client machines using ping.",
+            sections: [
+              {
+                tag: "[00] Server Machine",
+                title: "Ping Server IP from Server CLI",
+                terminalTitle: "Windows PowerShell (Server)",
+                code: 'ping 192.168.54.10',
+                notes: [
+                  "Go to your server machine → Open CLI [default #15] → ping your server IP.",
+                  "Expected output: All Packets Sent/Received. If error, check your server IP adapter settings in Initial Setup. If ping succeeds, proceed to client."
+                ]
+              },
+              {
+                tag: "[00] Client Machine",
+                title: "Ping Server IP from Client CMD",
+                terminalTitle: "Command Prompt (Client)",
+                code: 'ping 192.168.54.10',
+                notes: [
+                  "Go to your client machine → Open cmd → ping your server IP.",
+                  "Expected output: All Packets Sent/Received. If error, check your server IP adapter settings."
+                ]
+              }
+            ]
+          },
+          {
+            id: 8,
+            phase: "Act 1 • Client Side",
+            title: "Client Network Setup",
+            subtitle: "Configure a static IP address and set the server IP as the client's preferred DNS server.",
+            sections: [
+              {
+                tag: "[1]",
+                title: "Configure Ethernet IPv4 Address",
+                notes: [
+                  "Open Control Panel via Windows → Go to Network and Sharing Center → Select Ethernet (on the right side of the screen).",
+                  "Open Properties → Internet Protocol Version 4 (TCP/IPv4) and set:",
+                  "• Client IP: 192.168.54.11",
+                  "• Subnet Mask: 255.255.255.0",
+                  "• Client Gateway: 192.168.54.1",
+                  "• Client DNS Server: 192.168.54.10 (this is your server IP)"
+                ]
+              }
+            ]
+          },
+          {
+            id: 9,
+            phase: "Act 1 • Client Side",
+            title: "Join Domain & Test Shared Folder",
+            subtitle: "Join the client workstation to parreno.com and test SMB access to the server's shared folder.",
+            sections: [
+              {
+                tag: "[2] Domain Join",
+                title: "Join Workstation to Domain",
+                terminalTitle: "Run Dialog (Win + R)",
+                code: 'sysdm.cpl',
+                notes: [
+                  "Open Run via CTRL + R → input sysdm.cpl → Click Change → Select Member of: Domain → Input parreno.com.",
+                  "Log in with the admin account you created on the server (SysAd / Global_123).",
+                  "If successful: Windows will prompt you to restart/log out and sign in again. If failed: Check network and DNS settings in both server and client."
+                ]
+              },
+              {
+                tag: "[2] Shared Folder Verification",
+                title: "Open Server Share in File Explorer",
+                terminalTitle: "File Explorer Address Bar",
+                code: '\\\\192.168.54.10\\mySharedFolder',
+                notes: [
+                  "Open File Manager (Windows Explorer) and enter \\\\SERVERIP\\sharefoldername in the address bar to verify access to the shared folder from the server."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      act2: {
+        label: "SysAd Act 2",
+        dropdownTitle: "All Act 2 Sections",
+        slides: [
+          {
+            id: 1,
+            phase: "Act 2 • Server Side",
+            title: "Initial Check (Skip if not needed)",
+            subtitle: "Verify that Active Directory is reachable and confirm required PowerShell modules are installed.",
+            sections: [
+              {
+                tag: "[0]",
+                title: "Check Domain Reachability",
+                terminalTitle: "Windows PowerShell",
+                code: 'Get-ADDomain',
+                notes: [
+                  "Check if the domain is active and reachable."
+                ]
+              },
+              {
+                tag: "[1]",
+                title: "Check Required Modules & Features",
+                terminalTitle: "Windows PowerShell",
+                code: 'Get-Module -ListAvailable ActiveDirectory,GroupPolicy\n\n# If ActiveDirectory is missing:\nInstall-WindowsFeature AD-Domain-Services -IncludeManagementTools\n\n# If GroupPolicy / GPMC is missing:\nInstall-WindowsFeature GPMC -IncludeManagementTools',
+                notes: [
+                  "Check if the required modules are available. Only run the Install-WindowsFeature commands if either module is missing."
+                ]
+              }
+            ]
+          },
+          {
+            id: 2,
+            phase: "Act 2 • Server Side",
+            title: "Create Organizational Units (OU)",
+            subtitle: "Create separate Admin and Staff Organizational Units inside parreno.com.",
+            sections: [
+              {
+                tag: "[2]",
+                title: "Create Admin & Staff OUs",
+                terminalTitle: "Windows PowerShell",
+                code: 'New-ADOrganizationalUnit Admin -Path "DC=parreno,DC=com"\nNew-ADOrganizationalUnit Staff -Path "DC=parreno,DC=com"'
+              },
+              {
+                tag: "Check",
+                title: "Verify Created Organizational Units",
+                terminalTitle: "Windows PowerShell",
+                code: 'Get-ADOrganizationalUnit -Filter *',
+                notes: [
+                  "Expected: Admin and Staff appear in the Organizational Unit list."
+                ]
+              }
+            ]
+          },
+          {
+            id: 3,
+            phase: "Act 2 • Server Side",
+            title: "Create Users & Set/Change Passwords",
+            subtitle: "Create Admin1 and Staff1 inside their respective OUs and verify account activation.",
+            sections: [
+              {
+                tag: "[3]",
+                title: "Create Admin1 inside Admin OU",
+                terminalTitle: "Windows PowerShell",
+                code: 'New-ADUser Admin1 -SamAccountName Admin1 -UserPrincipalName Admin1@parreno.com -Path "OU=Admin,DC=parreno,DC=com" -Enabled $true -AccountPassword (Read-Host "Admin Password" -AsSecureString) -PasswordNeverExpires $true'
+              },
+              {
+                tag: "[4]",
+                title: "Create Staff1 inside Staff OU",
+                terminalTitle: "Windows PowerShell",
+                code: 'New-ADUser Staff1 -SamAccountName Staff1 -UserPrincipalName Staff1@parreno.com -Path "OU=Staff,DC=parreno,DC=com" -Enabled $true -AccountPassword (Read-Host "Staff Password" -AsSecureString) -PasswordNeverExpires $true'
+              },
+              {
+                tag: "[4.1] Optional",
+                title: "Set or Change Password in Server Core CLI (If User Already Exists)",
+                terminalTitle: "Windows PowerShell",
+                code: '# Admin\nSet-ADAccountPassword Admin1 -Reset -NewPassword (Read-Host "New Admin1 Password" -AsSecureString)\nSet-ADUser Admin1 -Enabled $true -ChangePasswordAtLogon $false -PasswordNeverExpires $true\n\n# Staff\nSet-ADAccountPassword Staff1 -Reset -NewPassword (Read-Host "New Staff1 Password" -AsSecureString)\nSet-ADUser Staff1 -Enabled $true -ChangePasswordAtLogon $false -PasswordNeverExpires $true'
+              },
+              {
+                tag: "Check",
+                title: "Verify User Accounts",
+                terminalTitle: "Windows PowerShell",
+                code: 'Get-ADUser -Filter * -SearchBase "DC=parreno,DC=com" -Properties Enabled,PasswordNeverExpires',
+                notes: [
+                  "Expected: Admin1 (Enabled: True) and Staff1 (Enabled: True)."
+                ]
+              }
+            ]
+          },
+          {
+            id: 4,
+            phase: "Act 2 • Server Side",
+            title: "Create Shared Folders",
+            subtitle: "Create the root share directories and individual redirected folders on drive C:.",
+            sections: [
+              {
+                tag: "[5]",
+                title: "Create Main Share Directories",
+                terminalTitle: "Windows PowerShell",
+                code: 'mkdir C:\\Shares\\Redirected,C:\\Shares\\Department -Force',
+                notes: [
+                  "Ensure C: drive exists using Get-PSDrive -PSProvider FileSystem."
+                ]
+              },
+              {
+                tag: "[6]",
+                title: "Create Individual Redirected Folders for Admin1 & Staff1",
+                terminalTitle: "Windows PowerShell",
+                code: 'mkdir C:\\Shares\\Redirected\\Admin1\\Documents,C:\\Shares\\Redirected\\Admin1\\Desktop -Force\nmkdir C:\\Shares\\Redirected\\Staff1\\Documents,C:\\Shares\\Redirected\\Staff1\\Desktop -Force'
+              },
+              {
+                tag: "Check",
+                title: "Verify Folder Structure",
+                terminalTitle: "Windows PowerShell",
+                code: 'ls C:\\Shares\\Redirected\nls C:\\Shares\\Department',
+                notes: [
+                  "Expected: Admin1 and Staff1 inside Redirected (each containing Desktop and Documents), and Department inside Shares."
+                ]
+              }
+            ]
+          },
+          {
+            id: 5,
+            phase: "Act 2 • Server Side",
+            title: "Create Network Shares",
+            subtitle: "Publish hidden SMB shares ($) for folder redirection and department file access.",
+            sections: [
+              {
+                tag: "[7]",
+                title: "Redirected Folder Share",
+                terminalTitle: "Windows PowerShell",
+                code: 'New-SmbShare -Name Redirected$ -Path C:\\Shares\\Redirected -FullAccess "PARRENO\\Domain Admins" -ChangeAccess "PARRENO\\Domain Users"'
+              },
+              {
+                tag: "[8]",
+                title: "Department Folder Share",
+                terminalTitle: "Windows PowerShell",
+                code: 'New-SmbShare -Name Department$ -Path C:\\Shares\\Department -FullAccess "PARRENO\\Domain Admins","PARRENO\\Admin1" -ReadAccess "PARRENO\\Staff1"'
+              },
+              {
+                tag: "Check",
+                title: "Verify SMB Shares",
+                terminalTitle: "Windows PowerShell",
+                code: 'Get-SmbShare',
+                notes: [
+                  "Expected: Redirected$ and Department$ are listed."
+                ]
+              }
+            ]
+          },
+          {
+            id: 6,
+            phase: "Act 2 • Server Side",
+            title: "Set Folder Permissions (NTFS)",
+            subtitle: "Reset ownership and apply strict NTFS permissions using icacls with PowerShell stop-parsing (--%).",
+            sections: [
+              {
+                tag: "[9]",
+                title: "Take Ownership & Reset ACLs",
+                terminalTitle: "Windows PowerShell",
+                code: 'takeown /F C:\\Shares /A /R /D Y\nicacls C:\\Shares /reset /T',
+                notes: [
+                  "Fixes Access is denied errors in Server Core CLI before restricting folder inheritance."
+                ]
+              },
+              {
+                tag: "[10]",
+                title: "Redirected Folder Main Permissions",
+                terminalTitle: "Windows PowerShell",
+                code: 'icacls C:\\Shares\\Redirected /inheritance:r\nicacls --% C:\\Shares\\Redirected /grant "SYSTEM:(OI)(CI)F" "PARRENO\\Domain Admins:(OI)(CI)F" "PARRENO\\Domain Users:(RX)"'
+              },
+              {
+                tag: "[11]",
+                title: "Admin1 Folder Permissions",
+                terminalTitle: "Windows PowerShell",
+                code: 'icacls C:\\Shares\\Redirected\\Admin1 /inheritance:r\nicacls --% C:\\Shares\\Redirected\\Admin1 /grant "SYSTEM:(OI)(CI)F" "PARRENO\\Domain Admins:(OI)(CI)F" "PARRENO\\Admin1:(M)" "PARRENO\\Admin1:(OI)(CI)M"'
+              },
+              {
+                tag: "[12]",
+                title: "Staff1 Folder Permissions",
+                terminalTitle: "Windows PowerShell",
+                code: 'icacls C:\\Shares\\Redirected\\Staff1 /inheritance:r\nicacls --% C:\\Shares\\Redirected\\Staff1 /grant "SYSTEM:(OI)(CI)F" "PARRENO\\Domain Admins:(OI)(CI)F" "PARRENO\\Staff1:(M)" "PARRENO\\Staff1:(OI)(CI)M"'
+              },
+              {
+                tag: "[13]",
+                title: "Department Folder Permissions",
+                terminalTitle: "Windows PowerShell",
+                code: 'icacls C:\\Shares\\Department /inheritance:r\nicacls --% C:\\Shares\\Department /grant "SYSTEM:(OI)(CI)F" "PARRENO\\Domain Admins:(OI)(CI)F" "PARRENO\\Admin1:(OI)(CI)F" "PARRENO\\Staff1:(OI)(CI)RX"',
+                notes: [
+                  "Access permissions summary:",
+                  "• Admin1 → Full Access to Department",
+                  "• Staff1 → Read Only to Department",
+                  "• Admin1 → Modify own redirected folder",
+                  "• Staff1 → Modify own redirected folder"
+                ]
+              },
+              {
+                tag: "Check",
+                title: "Verify NTFS ACLs",
+                terminalTitle: "Windows PowerShell",
+                code: 'icacls C:\\Shares\\Redirected\nicacls C:\\Shares\\Department'
+              }
+            ]
+          },
+          {
+            id: 7,
+            phase: "Act 2 • Server Side",
+            title: "Create & Link GPOs",
+            subtitle: "Create Group Policy Objects for Folder Redirection and Drive Mapping, then link them to Admin and Staff OUs.",
+            sections: [
+              {
+                tag: "[14]",
+                title: "Create Group Policy Objects",
+                terminalTitle: "Windows PowerShell",
+                code: 'New-GPO Admin-FolderRedirection\nNew-GPO Staff-FolderRedirection\nNew-GPO Admin-DriveMap\nNew-GPO Staff-DriveMap'
+              },
+              {
+                tag: "[15]",
+                title: "Link GPOs to Admin OU",
+                terminalTitle: "Windows PowerShell",
+                code: 'New-GPLink Admin-FolderRedirection -Target "OU=Admin,DC=parreno,DC=com"\nNew-GPLink Admin-DriveMap -Target "OU=Admin,DC=parreno,DC=com"'
+              },
+              {
+                tag: "[16]",
+                title: "Link GPOs to Staff OU",
+                terminalTitle: "Windows PowerShell",
+                code: 'New-GPLink Staff-FolderRedirection -Target "OU=Staff,DC=parreno,DC=com"\nNew-GPLink Staff-DriveMap -Target "OU=Staff,DC=parreno,DC=com"'
+              },
+              {
+                tag: "Check",
+                title: "Verify GPOs & OU Links",
+                terminalTitle: "Windows PowerShell",
+                code: 'Get-GPO -All\nGet-GPInheritance -Target "OU=Admin,DC=parreno,DC=com"\nGet-GPInheritance -Target "OU=Staff,DC=parreno,DC=com"'
+              }
+            ]
+          },
+          {
+            id: 8,
+            phase: "Act 2 • Server Side",
+            title: "GPO Configuration (Server Core CLI)",
+            subtitle: "Create and execute a reusable PowerShell script in Notepad to configure Drive Maps and Folder Redirection without needing gpmc.msc.",
+            sections: [
+              {
+                tag: "[17]",
+                title: "Create & Open setup-gpo.ps1 in Notepad",
+                terminalTitle: "Windows PowerShell",
+                code: 'notepad.exe ~\\setup-gpo.ps1',
+                notes: [
+                  "When Notepad prompts 'Cannot find the setup-gpo.ps1 file. Do you want to create a new file?', click Yes."
+                ]
+              },
+              {
+                tag: "[18]",
+                title: "Paste GPO Script into Notepad & Save",
+                terminalTitle: "setup-gpo.ps1 (Notepad)",
+                keepCommentsOnCopy: true,
+                code: `$sysvol = "\\\\parreno.com\\SYSVOL\\parreno.com\\Policies"
+
+# --- 1. CONFIGURE DRIVE MAPS (Admin-DriveMap & Staff-DriveMap) ---
+$driveCse = "[{00000000-0000-0000-0000-000000000000}{2EA1A81B-48E5-45E9-8BB7-A6E3AC170006}][{5794DAFD-BE60-433F-88A2-1A31939AC01F}{2EA1A81B-48E5-45E9-8BB7-A6E3AC170006}]"
+
+foreach ($name in @("Admin-DriveMap", "Staff-DriveMap")) {
+    $gpo  = Get-GPO -Name $name
+    $guid = $gpo.Id.ToString("B").ToUpper()
+    $path = "$sysvol\\$guid"
+
+    New-Item -Path "$path\\User\\Preferences\\Drives" -ItemType Directory -Force | Out-Null
+
+    $xml = @"
+<?xml version="1.0" encoding="utf-8"?>
+<Drives clsid="{8FDDCC1A-0C3C-43cd-A6B4-71A6DF20DA8C}">
+  <Drive
+    clsid="{935D1B74-9CB8-4e3c-9914-7DD559B7A417}"
+    name="Z:"
+    status="Z:"
+    image="2"
+    changed="2026-12-03 12:00:00"
+    uid="$([guid]::NewGuid().ToString('B').ToUpper())">
+    <Properties
+      action="U"
+      thisDrive="NOCHANGE"
+      allDrives="NOCHANGE"
+      userName=""
+      path="\\\\192.168.54.10\\Department$"
+      label="Department"
+      persistent="1"
+      useLetter="1"
+      letter="Z" />
+  </Drive>
+</Drives>
+"@
+
+    [System.IO.File]::WriteAllText("$path\\User\\Preferences\\Drives\\Drives.xml", $xml)
+
+    Set-ADObject \`
+      -Identity "CN=$guid,CN=Policies,CN=System,DC=parreno,DC=com" \`
+      -Replace @{gPCUserExtensionNames = $driveCse; versionNumber = 65536}
+
+    "[General]\`r\`nVersion=65536\`r\`ndisplayName=New Group Policy Object" |
+      Set-Content "$path\\GPT.INI" -Encoding ASCII
+}
+
+# --- 2. CONFIGURE FOLDER REDIRECTION (Admin-FolderRedirection & Staff-FolderRedirection) ---
+$frCse = "[{25537BA6-77A8-11D2-9B6C-0000F8080861}{88E729D6-BDC1-11D1-BD2A-00C04FB9603F}]"
+
+$fdeploy = @"
+[FolderStatus]
+Version=1
+Documents=1
+Desktop=1
+
+[Documents]
+Mode=1
+Flags=34321
+Default=\\\\192.168.54.10\\Redirected$\\%USERNAME%\\Documents
+
+[Desktop]
+Mode=1
+Flags=34321
+Default=\\\\192.168.54.10\\Redirected$\\%USERNAME%\\Desktop
+"@
+
+foreach ($name in @("Admin-FolderRedirection", "Staff-FolderRedirection")) {
+    $gpo  = Get-GPO -Name $name
+    $guid = $gpo.Id.ToString("B").ToUpper()
+    $path = "$sysvol\\$guid"
+
+    New-Item -Path "$path\\User\\Documents & Settings" -ItemType Directory -Force | Out-Null
+
+    [System.IO.File]::WriteAllText(
+      "$path\\User\\Documents & Settings\\fdeploy.ini",
+      $fdeploy,
+      [System.Text.Encoding]::Unicode
+    )
+
+    Set-ADObject \`
+      -Identity "CN=$guid,CN=Policies,CN=System,DC=parreno,DC=com" \`
+      -Replace @{gPCUserExtensionNames = $frCse; versionNumber = 65536}
+
+    "[General]\`r\`nVersion=65536\`r\`ndisplayName=New Group Policy Object" |
+      Set-Content "$path\\GPT.INI" -Encoding ASCII
+}
+
+Get-GPO -All |
+  Where-Object DisplayName -Match "Admin-|Staff-" |
+  Select-Object DisplayName, @{N="UserVersion";E={$_.User.DSVersion}}`,
+                notes: [
+                  "Press Ctrl + S to save and Alt + F4 to close Notepad. Keep both closing \"@ markers strictly flush-left (zero leading spaces) when writing on paper or typing in Notepad."
+                ]
+              },
+              {
+                tag: "[19]",
+                title: "Execute the GPO Script",
+                terminalTitle: "Windows PowerShell",
+                code: 'powershell -ExecutionPolicy Bypass -File ~\\setup-gpo.ps1',
+                notes: [
+                  "Expected output: Admin-DriveMap, Staff-DriveMap, Admin-FolderRedirection, and Staff-FolderRedirection all display UserVersion : 1."
+                ]
+              }
+            ]
+          },
+          {
+            id: 9,
+            phase: "Act 2 • Client Side",
+            title: "Client Side Testing",
+            subtitle: "Verify Z: drive access permissions and Folder Redirection for Admin1 and Staff1.",
+            sections: [
+              {
+                tag: "[1] Admin1 Test",
+                title: "Test Admin1 Permissions on Z: Drive",
+                terminalTitle: "Command Prompt (Client)",
+                code: 'gpupdate /force',
+                notes: [
+                  "Log in to the client using Admin1 and run gpupdate /force (sign out and back in if Folder Redirection has not applied yet).",
+                  "Test Admin1 permissions: Open Z: drive → Create a file → Edit the file → Delete the file.",
+                  "Expected: All operations successful."
+                ]
+              },
+              {
+                tag: "[2] Staff1 Test",
+                title: "Test Staff1 Read-Only Permissions on Z: Drive",
+                terminalTitle: "Command Prompt (Client)",
+                code: 'gpupdate /force',
+                notes: [
+                  "Log out and log in using Staff1, then run gpupdate /force.",
+                  "Test Staff1 permissions: Open Z: drive → Open existing files → Try creating a new file → Try modifying or deleting a file.",
+                  "Expected: Can read files but cannot create, edit, or delete them."
+                ]
+              },
+              {
+                tag: "[3] Folder Redirection Check",
+                title: "Verify Redirected Documents & Desktop on Server",
+                terminalTitle: "Windows PowerShell (Server)",
+                code: 'cd C:\\Shares\\Redirected\\Staff1\\Documents\nls\n\ncd C:\\Shares\\Redirected\\Staff1\\Desktop\nls',
+                notes: [
+                  "On the client: Open Documents and create a test file, then open Desktop and create another test file (log off and back on first if needed).",
+                  "Check the corresponding folders on the server using the commands above.",
+                  "Expected: Both test files appear on the server."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    // ==================== STATE & LOCALSTORAGE PERSISTENCE ====================
+    const STORAGE_KEY = 'sysad_guide_state_v1';
+    let currentGuideKey = 'act1';
+    let currentSlideIndex = 0;
+    let codeStore = [];
+
+    function saveState(viewMode) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          view: viewMode,
+          guideKey: currentGuideKey,
+          slideIndex: currentSlideIndex
+        }));
+      } catch (e) {
+        // Ignore storage restrictions if any
+      }
+    }
+
+    function restoreState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.view === 'guide' && guidesData[parsed.guideKey]) {
+          const maxIdx = guidesData[parsed.guideKey].slides.length - 1;
+          const safeIdx = Math.max(0, Math.min(Number(parsed.slideIndex) || 0, maxIdx));
+          openGuide(parsed.guideKey, safeIdx, false);
+        }
+      } catch (e) {
+        // Fallback to home catalog
+      }
+    }
+
+    function getActiveSlides() {
+      return guidesData[currentGuideKey].slides;
+    }
+
+    // ==================== POWERSHELL & HTML SYNTAX HIGHLIGHTER ====================
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightPowerShellLine(rawLine) {
+      if (!rawLine.trim()) return '';
+
+      if (rawLine.trim().startsWith('#')) {
+        return `<span class="ps-comment">${escapeHtml(rawLine)}</span>`;
+      }
+
+      let codePart = rawLine;
+      let commentPart = '';
+      let inQuotes = false;
+      for (let i = 0; i < rawLine.length; i++) {
+        const ch = rawLine[i];
+        if (ch === '"' && rawLine[i - 1] !== '`') {
+          inQuotes = !inQuotes;
+        } else if (ch === '#' && !inQuotes) {
+          codePart = rawLine.slice(0, i);
+          commentPart = rawLine.slice(i);
+          break;
+        }
+      }
+
+      const tokenRegex = /("(?:`"|[^"])*"|'(?:''|[^'])*'|\$[A-Za-z_][A-Za-z0-9_]*|\b(?:New-LocalUser|ConvertTo-SecureString|Add-LocalGroupMember|Get-LocalUser|Get-LocalGroupMember|Install-WindowsFeature|Install-ADDSForest|New-SmbShare|Get-SmbShare|Invoke-WebRequest|Get-ADDomain|Get-Module|New-ADOrganizationalUnit|Get-ADOrganizationalUnit|New-ADUser|Set-ADAccountPassword|Set-ADUser|Get-ADUser|New-GPO|New-GPLink|Get-GPO|Get-GPInheritance|Set-ADObject|New-Item|Out-Null|Set-Content|Where-Object|Select-Object|foreach|Read-Host|mkdir|takeown|icacls|gpupdate|powershell|Net|cd|ls|notepad\.exe|ping|sysdm\.cpl)\b|(?:^|\s)(-[A-Za-z][A-Za-z0-9-]*|--%)|\b\d{1,3}(?:\.\d{1,3}){3}\b)/gi;
+
+      let result = '';
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(codePart)) !== null) {
+        if (match.index > lastIndex) {
+          result += `<span class="ps-plain">${escapeHtml(codePart.slice(lastIndex, match.index))}</span>`;
+        }
+
+        const fullMatch = match[0];
+        const paramGroup = match[2];
+
+        if (fullMatch.startsWith('"') || fullMatch.startsWith("'")) {
+          result += `<span class="ps-string">${escapeHtml(fullMatch)}</span>`;
+        } else if (fullMatch.startsWith('$')) {
+          result += `<span class="ps-var">${escapeHtml(fullMatch)}</span>`;
+        } else if (paramGroup) {
+          const leadingSpace = fullMatch.slice(0, fullMatch.length - paramGroup.length);
+          result += `${escapeHtml(leadingSpace)}<span class="ps-param">${escapeHtml(paramGroup)}</span>`;
+        } else if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(fullMatch)) {
+          result += `<span class="ps-number">${escapeHtml(fullMatch)}</span>`;
+        } else {
+          result += `<span class="ps-cmdlet">${escapeHtml(fullMatch)}</span>`;
+        }
+
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < codePart.length) {
+        result += `<span class="ps-plain">${escapeHtml(codePart.slice(lastIndex))}</span>`;
+      }
+
+      if (commentPart) {
+        result += `<span class="ps-comment">${escapeHtml(commentPart)}</span>`;
+      }
+
+      return result;
+    }
+
+    function renderPowerShellCode(code) {
+      return code
+        .split('\n')
+        .map(line => {
+          if (!line.trim()) return '<div class="code-line">&nbsp;</div>';
+          if (line.trim().startsWith('#')) {
+            return `<div class="code-line">${highlightPowerShellLine(line)}</div>`;
+          }
+          return `<div class="code-line"><span class="ps-prompt">&gt;</span>${highlightPowerShellLine(line)}</div>`;
+        })
+        .join('');
+    }
+
+    function renderHtmlCode(code) {
+      return code
+        .split('\n')
+        .map(line => {
+          const highlighted = escapeHtml(line).replace(
+            /(&lt;\/?)([!A-Za-z0-9-]+)(&gt;)/g,
+            '<span class="html-bracket">$1</span><span class="html-tag">$2</span><span class="html-bracket">$3</span>'
+          );
+          return `<div class="code-line">${highlighted}</div>`;
+        })
+        .join('');
+    }
+
+    // ==================== VIEW & SLIDE NAVIGATION ====================
+    function openGuide(guideKey = 'act1', index = 0, shouldScroll = true) {
+      currentGuideKey = guidesData[guideKey] ? guideKey : 'act1';
+      currentSlideIndex = index;
+      saveState('guide');
+      document.getElementById('catalogView').classList.add('hidden');
+      document.getElementById('guideView').classList.remove('hidden');
+      renderSlide();
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function showCatalog() {
+      saveState('home');
+      document.getElementById('guideView').classList.add('hidden');
+      document.getElementById('catalogView').classList.remove('hidden');
+      closeJumpMenu();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToSlide(index) {
+      const activeSlides = getActiveSlides();
+      if (index >= 0 && index < activeSlides.length) {
+        currentSlideIndex = index;
+        saveState('guide');
+        renderSlide();
+        closeJumpMenu();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextSlide() {
+      const activeSlides = getActiveSlides();
+      if (currentSlideIndex < activeSlides.length - 1) {
+        goToSlide(currentSlideIndex + 1);
+      } else {
+        showCatalog();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlideIndex > 0) {
+        goToSlide(currentSlideIndex - 1);
+      }
+    }
+
+    // ==================== JUMP TO SECTION DROPDOWN ====================
+    function toggleJumpMenu(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('jumpDropdown');
+      const chevron = document.getElementById('jumpChevron');
+      if (menu.classList.contains('hidden')) {
+        menu.classList.remove('hidden');
+        chevron.classList.add('rotate-180');
+      } else {
+        closeJumpMenu();
+      }
+    }
+
+    function closeJumpMenu() {
+      document.getElementById('jumpDropdown').classList.add('hidden');
+      document.getElementById('jumpChevron').classList.remove('rotate-180');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('jumpDropdown');
+      const btn = document.getElementById('jumpMenuBtn');
+      if (dropdown && btn && !dropdown.contains(e.target) && !btn.contains(e.target)) {
+        closeJumpMenu();
+      }
+    });
+
+    // ==================== IN-MEMORY REGISTRY CLIPBOARD COPY ====================
+    function registerCodePayload(rawCode, keepComments = false) {
+      const id = codeStore.length;
+      codeStore.push({ rawCode, keepComments });
+      return id;
+    }
+
+    function fallbackCopyText(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '0';
+      textarea.style.left = '0';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(textarea);
+      return ok;
+    }
+
+    async function copyCommandById(registryId, btnEl) {
+      const entry = codeStore[registryId];
+      if (!entry) return;
+
+      let rawText = entry.rawCode;
+      if (!entry.keepComments) {
+        rawText = rawText
+          .split('\n')
+          .filter(line => !line.trim().startsWith('#'))
+          .map(line => line.replace(/\s+#.*$/, ''))
+          .join('\n')
+          .trim();
+      }
+
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(rawText);
+          copied = true;
+        } catch (err) {
+          copied = fallbackCopyText(rawText);
+        }
+      } else {
+        copied = fallbackCopyText(rawText);
+      }
+
+      if (copied) {
+        const origText = btnEl.textContent;
+        btnEl.textContent = 'Copied';
+        btnEl.classList.add('copied');
+        showToast();
+        setTimeout(() => {
+          btnEl.textContent = origText;
+          btnEl.classList.remove('copied');
+        }, 1500);
+      }
+    }
+
+    function showToast() {
+      const toast = document.getElementById('copyToast');
+      toast.classList.remove('hidden');
+      clearTimeout(window.toastTimeout);
+      window.toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 1600);
+    }
+
+    // ==================== RENDER SLIDE ====================
+    function renderSlide() {
+      const currentGuide = guidesData[currentGuideKey];
+      const slides = currentGuide.slides;
+      const slide = slides[currentSlideIndex];
+      const total = slides.length;
+
+      document.getElementById('guideActBadge').textContent = currentGuide.label;
+      document.getElementById('jumpDropdownHeader').textContent = currentGuide.dropdownTitle;
+      document.getElementById('slideCounter').textContent = `Step ${currentSlideIndex + 1} of ${total}`;
+      document.getElementById('progressBarFill').style.width = `${((currentSlideIndex + 1) / total) * 100}%`;
+
+      document.getElementById('prevBtn').disabled = currentSlideIndex === 0;
+      document.getElementById('nextBtnLabel').textContent = currentSlideIndex === total - 1 ? 'Finish' : 'Next';
+
+      const jumpList = document.getElementById('jumpListContainer');
+      jumpList.innerHTML = slides.map((s, idx) => {
+        const active = idx === currentSlideIndex;
+        return `
+          <button onclick="goToSlide(${idx})" class="jump-item ${active ? 'active' : ''}">
+            <span class="jump-num font-mono-code">0${s.id}</span>
+            <div class="jump-text-wrap">
+              <div class="jump-item-title">${escapeHtml(s.title)}</div>
+              <div class="jump-item-phase">${escapeHtml(s.phase)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const dots = document.getElementById('dotIndicators');
+      dots.innerHTML = slides.map((_, idx) => {
+        const active = idx === currentSlideIndex;
+        return `<button onclick="goToSlide(${idx})" aria-label="Go to step ${idx + 1}" class="step-dot ${active ? 'active' : ''}"></button>`;
+      }).join('');
+
+      codeStore = [];
+      const stage = document.getElementById('slideStage');
+
+      const sectionsHtml = slide.sections.map((sec) => {
+        let terminalBlock = '';
+        if (sec.code) {
+          const winTitle = sec.terminalTitle || 'Windows PowerShell';
+          const regId = registerCodePayload(sec.code, Boolean(sec.keepCommentsOnCopy));
+          terminalBlock = `
+            <div class="ps-window">
+              <div class="ps-titlebar">
+                <div class="ps-dots-group">
+                  <span class="ps-dot"></span>
+                  <span class="ps-dot"></span>
+                  <span class="ps-dot"></span>
+                  <span class="ps-win-title font-mono-code">${escapeHtml(winTitle)}</span>
+                </div>
+                <button onclick="copyCommandById(${regId}, this)" class="copy-btn font-mono-code">Copy</button>
+              </div>
+              <div class="ps-code-body font-mono-code">
+                ${renderPowerShellCode(sec.code)}
+              </div>
+            </div>
+          `;
+        }
+
+        let secondaryTerminalBlock = '';
+        if (sec.secondaryTerminal && sec.secondaryTerminal.code) {
+          const secTitle = sec.secondaryTerminal.title || 'index.html';
+          const secRegId = registerCodePayload(sec.secondaryTerminal.code, true);
+          const renderedSecBody = sec.secondaryTerminal.lang === 'html'
+            ? renderHtmlCode(sec.secondaryTerminal.code)
+            : renderPowerShellCode(sec.secondaryTerminal.code);
+          secondaryTerminalBlock = `
+            <div class="ps-window">
+              <div class="ps-titlebar">
+                <div class="ps-dots-group">
+                  <span class="ps-dot"></span>
+                  <span class="ps-dot"></span>
+                  <span class="ps-dot"></span>
+                  <span class="ps-win-title font-mono-code">${escapeHtml(secTitle)}</span>
+                </div>
+                <button onclick="copyCommandById(${secRegId}, this)" class="copy-btn font-mono-code">Copy</button>
+              </div>
+              <div class="ps-code-body font-mono-code">
+                ${renderedSecBody}
+              </div>
+            </div>
+          `;
+        }
+
+        let notesBlock = '';
+        if (sec.notes && sec.notes.length > 0) {
+          notesBlock = `
+            <div class="notes-list">
+              ${sec.notes.map(note => `<p>${escapeHtml(note)}</p>`).join('')}
+            </div>
+          `;
+        }
+
+        return `
+          <section class="step-section">
+            <div class="step-heading-row">
+              <span class="step-tag font-mono-code">${escapeHtml(sec.tag)}</span>
+              <h3 class="step-title">${escapeHtml(sec.title)}</h3>
+            </div>
+            ${terminalBlock}
+            ${secondaryTerminalBlock}
+            ${notesBlock}
+          </section>
+        `;
+      }).join('');
+
+      stage.innerHTML = `
+        <header class="slide-header">
+          <p class="eyebrow">${escapeHtml(slide.phase)}</p>
+          <h2 class="slide-title">${escapeHtml(slide.title)}</h2>
+          <p class="slide-subtitle">${escapeHtml(slide.subtitle)}</p>
+        </header>
+        <div>
+          ${sectionsHtml}
+        </div>
+      `;
+    }
+
+    // ==================== KEYBOARD NAVIGATION ====================
+    document.addEventListener('keydown', (e) => {
+      const guideOpen = !document.getElementById('guideView').classList.contains('hidden');
+      if (!guideOpen) return;
+
+      if (e.key === 'ArrowRight') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      } else if (e.key === 'Escape') {
+        closeJumpMenu();
+      }
+    });
+
+    // Restore saved step on load/refresh
+    restoreState();
+  </script>
+  <div class="author-watermark">@devencii.cd</div>
+</body>
+</html>
