@@ -108,7 +108,7 @@
 
     .tile-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1.15rem;
     }
 
@@ -889,6 +889,27 @@
       background: #0369a1;
     }
 
+    #act3-logon-warning {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    .logon-warning-card {
+      width: 360px;
+      max-width: calc(100% - 32px);
+      padding: 18px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #0f172a;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
     .quick-accounts {
       margin-top: 14px;
       padding-top: 12px;
@@ -1448,6 +1469,21 @@
           </div>
         </button>
 
+        <button class="mode-tile" onclick="selectActivityMode('act3')">
+          <div>
+            <div class="tile-top-row">
+              <span class="tile-code mono">TRACK 03</span>
+              <span class="tile-count">7 Milestones</span>
+            </div>
+            <h2 class="tile-name">Activity 3</h2>
+            <p class="tile-desc">IIS verification, a SYSVOL <code class="mono">wallpaper.ps1</code>, <code class="mono">Act3_Policy</code> wallpaper and logon banner settings, plus client visual verification.</p>
+          </div>
+          <div class="tile-action">
+            <span>Start Activity 3</span>
+            <span class="tile-arrow">&rarr;</span>
+          </div>
+        </button>
+
         <button class="mode-tile" onclick="selectActivityMode('exam')">
           <div>
             <div class="tile-top-row">
@@ -1530,6 +1566,10 @@
       <div class="w11-bloom"></div>
 
       <div class="w11-icons">
+        <button class="w11-icon" id="ico-edge" onclick="openClientBrowser()">
+          <span class="w11-icon-glyph">🌐</span>
+          <span>Microsoft Edge</span>
+        </button>
         <button class="w11-icon" id="ico-cmd" onclick="openClientCmd()">
           <span class="w11-icon-glyph mono">&gt;_</span>
           <span>Command Prompt</span>
@@ -1590,6 +1630,16 @@
           </div>
         </div>
       </div>
+
+      <div id="act3-logon-warning" class="hidden">
+        <div class="logon-warning-card">
+          <h3 style="margin:0 0 8px 0;">!WARNING!</h3>
+          <p style="margin:0 0 16px 0;">!AUTHORIZED ACCESS ONLY!</p>
+          <button class="lock-submit" onclick="acknowledgeAct3Warning()">OK</button>
+        </div>
+      </div>
+
+      <div id="act3-wallpaper-label" class="hidden" style="position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%);font-size:38px;font-weight:700;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.65);pointer-events:none;"></div>
 
       <!-- Windows 11 Taskbar -->
       <div id="w11-taskbar">
@@ -1706,6 +1756,23 @@
       gpoConfigured: false,
       gpoScriptSaved: false,
       gpoScriptContent: '',
+      act3WallpaperName: 'IM Yourname',
+      act3WallpaperCreated: false,
+      act3WallpaperSaved: false,
+      act3Gpo: false,
+      act3GpoLinked: false,
+      act3WallpaperPathSet: false,
+      act3WallpaperStyleSet: false,
+      act3LogonCaptionSet: false,
+      act3LogonTextSet: false,
+      act3ServerGpUpdated: false,
+      cliIisChecked: false,
+      cliGpUpdatedAct3: false,
+      cliGpResultChecked: false,
+      cliLogonWarningChecked: false,
+      cliWallpaperCheckedAdmin: false,
+      cliWallpaperCheckedStaff: false,
+      cliIisCheckedFinal: false,
       // Client state
       cliIp: '192.168.54.50',
       cliMask: '255.255.255.0',
@@ -1728,7 +1795,7 @@
     });
 
     let S = DEFAULT_STATE();
-    let activityMode = null; // 'act1' | 'act2' | 'exam'
+    let activityMode = null; // 'act1' | 'act2' | 'act3' | 'exam'
     let guideEnabled = false;
     let activeTab = 0;
     let resetting = false;
@@ -1760,6 +1827,17 @@
       S.cliDns = '192.168.54.10';
       S.cliPingDone = true;
       S.cliDomainJoined = true;
+    }
+
+    function seedAct3Baseline() {
+      seedAct2Baseline();
+      S.ous = ['Admin', 'Staff'];
+      S.gpoConfigured = true;
+      S.adUsers = {
+        Admin1: { name: 'Admin1', ou: 'Admin', enabled: true, pw: 'Global_123' },
+        Staff1: { name: 'Staff1', ou: 'Staff', enabled: true, pw: 'Global_123' }
+      };
+      S.indexEdited = 1;
     }
 
     function saveLabState() {
@@ -1814,10 +1892,14 @@
       if (modeKey === 'act2') {
         seedAct2Baseline();
       }
+      if (modeKey === 'act3') {
+        seedAct3Baseline();
+      }
 
       const labelMap = {
         act1: 'Enable Interactive Guiding for Act 1',
         act2: 'Enable Interactive Guiding for Act 2',
+        act3: 'Enable Interactive Guiding for Act 3',
         exam: 'Enable Interactive Guiding for Exam Practice'
       };
       $('#guide-checkbox-label').textContent = labelMap[modeKey] || 'Enable Interactive Guiding';
@@ -1831,7 +1913,7 @@
       updateClientUserUI();
       switchTab(activeTab);
 
-      if (modeKey === 'act2') {
+      if (modeKey === 'act2' || modeKey === 'act3') {
         enterPowerShell();
       } else {
         bootServerFlow();
@@ -2449,6 +2531,10 @@
       }
       if (low.startsWith('cd ')) {
         const dest = cleaned.slice(3).trim();
+        if (dest === 'c:\\' || dest === 'C:\\') {
+          curDir = 'C:\\';
+          return promptPS();
+        }
         if (dest === '\\inetpub\\wwwroot' || dest.toLowerCase() === 'c:\\inetpub\\wwwroot') {
           curDir = 'C:\\inetpub\\wwwroot';
           return promptPS();
@@ -2607,6 +2693,25 @@
 
       if (low.startsWith('notepad.exe ')) {
         const targetFile = cleaned.slice(12).trim();
+        if (targetFile === '.\\wallpaper.ps1' || targetFile.toLowerCase() === 'wallpaper.ps1') {
+          if (curDir.toLowerCase() !== 'c:\\') return psOut(UNIFIED_ERROR);
+          const templateScript = `Add-Type -AssemblyName System.Drawing
+$bmp = New-Object System.Drawing.Bitmap(1920, 1080)
+$gfx = [System.Drawing.Graphics]::FromImage($bmp)
+$gfx.Clear([System.Drawing.Color]::FromArgb(15, 23, 42))
+$font = New-Object System.Drawing.Font("Segoe UI", 60, [System.Drawing.FontStyle]::Bold)
+$gfx.DrawString("${S.act3WallpaperName}", $font, [System.Drawing.Brushes]::White, 650, 480)
+$bmp.Save("C:\\Windows\\SYSVOL\\sysvol\\parreno.com\\scripts\\wallpaper.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+$gfx.Dispose()
+$bmp.Dispose()`;
+          openServerNotepad('C:\\wallpaper.ps1', templateScript, (savedText) => {
+            S.act3WallpaperSaved = true;
+            const nameMatch = savedText.match(/DrawString\("([^"]+)"/i);
+            if (nameMatch) S.act3WallpaperName = nameMatch[1];
+            psOut('Saved C:\\wallpaper.ps1.');
+          });
+          return;
+        }
         if (targetFile === '.\\index.html' || targetFile.toLowerCase() === 'index.html') {
           if (curDir.toLowerCase() !== 'c:\\inetpub\\wwwroot') return psOut(UNIFIED_ERROR);
           const starter = '<!DOCTYPE html>\n<html>\n<head>\n  <title>Parreno Server</title>\n</head>\n<body>\n  <p>Welcome to parreno.com</p>\n</body>\n</html>';
@@ -2839,6 +2944,7 @@ Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object D
         const m = cleaned.match(/^new-gpo\s+(?:-Name\s+)?(?:"([^"]+)"|'([^']+)'|(\S+))/i);
         const gpoName = m ? (m[1] || m[2] || m[3]) : null;
         if (!gpoName) return psOut(UNIFIED_ERROR);
+        if (gpoName.toLowerCase() === 'act3_policy') S.act3Gpo = true;
         if (!S.gpos.some((g) => g.toLowerCase() === gpoName.toLowerCase())) {
           S.gpos.push(gpoName);
         }
@@ -2855,6 +2961,10 @@ Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object D
         }
         const key = `${gpoName.toLowerCase()}->${target.toLowerCase()}`;
         if (!S.gpLinks.includes(key)) S.gpLinks.push(key);
+        if (gpoName.toLowerCase() === 'act3_policy' && target.toLowerCase().replace(/"/g, '') === 'dc=parreno,dc=com') {
+          S.act3Gpo = true;
+          S.act3GpoLinked = true;
+        }
         return psOut(`\nGpoId       : {${Math.random().toString(16).slice(2, 10).toUpperCase()}-4A1B-9C2D-001122334455}\nDisplayName : ${gpoName}\nEnabled     : True\nTarget      : ${target}\n`);
       }
 
@@ -2873,6 +2983,101 @@ Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object D
           ['Admin-DriveMap', '1'],
           ['Staff-DriveMap', '1']
         ]));
+      }
+
+      // ==================== ACT 3 COMMANDS ====================
+      if (low.startsWith('get-windowsfeature') && low.includes('web-server') && low.includes('gpmc')) {
+        if (!S.web || !S.gpmc) return psOut(UNIFIED_ERROR);
+        return psOut(tableFormat(['DisplayName', 'Name', 'InstallState'], [
+          ['Web Server (IIS)', 'Web-Server', 'Installed'],
+          ['Group Policy Management', 'GPMC', 'Installed']
+        ]));
+      }
+
+      if (low === 'get-service w3svc') {
+        if (!S.web) return psOut(UNIFIED_ERROR);
+        return psOut(tableFormat(['Status', 'Name', 'DisplayName'], [['Running', 'W3SVC', 'World Wide Web Publishing Service']]));
+      }
+
+      if (low.startsWith('start-service w3svc')) {
+        if (!S.web) return psOut(UNIFIED_ERROR);
+        return psOut('The World Wide Web Publishing Service is running.');
+      }
+
+      if (low.startsWith('set-executionpolicy')) {
+        return psOut('');
+      }
+
+      if (low === '.\\wallpaper.ps1' || low === 'c:\\wallpaper.ps1' || low === '& c:\\wallpaper.ps1') {
+        if (!S.act3WallpaperSaved) return psOut(UNIFIED_ERROR);
+        S.act3WallpaperCreated = true;
+        return psOut('');
+      }
+
+      if (low === 'get-item c:\\windows\\sysvol\\sysvol\\parreno.com\\scripts\\wallpaper.jpg') {
+        if (!S.act3WallpaperCreated) return psOut(UNIFIED_ERROR);
+        return psOut(tableFormat(['Mode', 'Length', 'Name'], [['-a----', '248320', 'wallpaper.jpg']]));
+      }
+
+      if (low.startsWith('new-gpo ') && low.includes('| new-gplink')) {
+        if (!S.dc) return psOut(UNIFIED_ERROR);
+        S.act3Gpo = true;
+        S.act3GpoLinked = true;
+        S.gpos.push('Act3_Policy');
+        S.gpLinks.push('act3_policy->dc=parreno,dc=com');
+        return psOut(`\nGpoId       : {${Math.random().toString(16).slice(2, 10).toUpperCase()}-4A1B-9C2D-001122334455}\nDisplayName : Act3_Policy\nEnabled     : True\nTarget      : DC=parreno,DC=com\n`);
+      }
+
+      if (low === 'get-gpo -name "act3_policy"' || low === 'get-gpo -name act3_policy') {
+        if (!S.act3Gpo) return psOut(UNIFIED_ERROR);
+        return psOut(`\nDisplayName      : Act3_Policy\nDomainName       : parreno.com\nGpoStatus        : AllSettingsEnabled\n`);
+      }
+
+      if (low.startsWith('set-gpregistryvalue')) {
+        if (!S.act3Gpo) return psOut(UNIFIED_ERROR);
+        if (low.includes('act3_policy') && low.includes('hkcu') && low.includes('wallpaper') &&
+            low.includes('\\\\parreno.com\\sysvol\\parreno.com\\scripts\\wallpaper.jpg')) {
+          S.act3WallpaperPathSet = true;
+          return psOut('');
+        }
+        if (low.includes('act3_policy') && low.includes('hkcu') && low.includes('wallpaperstyle') && low.includes('"10"')) {
+          S.act3WallpaperStyleSet = true;
+          return psOut('');
+        }
+        if (low.includes('act3_policy') && low.includes('hklm') && low.includes('legalnoticecaption') && low.includes('!warning!')) {
+          S.act3LogonCaptionSet = true;
+          return psOut('');
+        }
+        if (low.includes('act3_policy') && low.includes('hklm') && low.includes('legalnoticetext') && low.includes('!authorized access only!')) {
+          S.act3LogonTextSet = true;
+          return psOut('');
+        }
+        return psOut(UNIFIED_ERROR);
+      }
+
+      if (low.startsWith('get-gpregistryvalue')) {
+        if (!S.act3Gpo) return psOut(UNIFIED_ERROR);
+        if (low.includes('hkcu')) {
+          if (!S.act3WallpaperPathSet || !S.act3WallpaperStyleSet) return psOut(UNIFIED_ERROR);
+          return psOut(tableFormat(['KeyName', 'ValueName', 'Type', 'Value'], [
+            ['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', 'Wallpaper', 'String', '\\\\parreno.com\\SYSVOL\\parreno.com\\scripts\\wallpaper.jpg'],
+            ['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', 'WallpaperStyle', 'String', '10']
+          ]));
+        }
+        if (low.includes('hklm')) {
+          if (!S.act3LogonCaptionSet || !S.act3LogonTextSet) return psOut(UNIFIED_ERROR);
+          return psOut(tableFormat(['KeyName', 'ValueName', 'Type', 'Value'], [
+            ['HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', 'legalnoticecaption', 'String', '!WARNING!'],
+            ['HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', 'legalnoticetext', 'String', '!AUTHORIZED ACCESS ONLY!']
+          ]));
+        }
+      }
+
+      if (low === 'gpupdate /force') {
+        if (!S.act3GpoLinked || !S.act3WallpaperPathSet || !S.act3WallpaperStyleSet ||
+            !S.act3LogonCaptionSet || !S.act3LogonTextSet) return psOut(UNIFIED_ERROR);
+        S.act3ServerGpUpdated = true;
+        return psOut('Updating policy...\n\nComputer Policy update has completed successfully.\nUser Policy update has completed successfully.\n');
       }
 
       return psOut(UNIFIED_ERROR);
@@ -2954,6 +3159,11 @@ Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object D
       // Close any open explorer/cmd windows on sign out so fresh session loads cleanly
       document.querySelectorAll('#cli .w11-win').forEach((w) => w.remove());
       $('#w11-lock').classList.remove('hidden');
+      $('#act3-logon-warning').classList.add('hidden');
+      if (S.act3GpoLinked && S.act3LogonCaptionSet && S.act3LogonTextSet) {
+        $('#w11-lock').classList.add('hidden');
+        $('#act3-logon-warning').classList.remove('hidden');
+      }
       $('#lock-domain-title').textContent = S.cliDomainJoined
         ? 'Sign in to PARRENO (parreno.com)'
         : 'Sign in to DESKTOP-W11';
@@ -2970,6 +3180,14 @@ Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object D
       $('#lock-user').value = user;
       $('#lock-pass').value = pass;
       $('#lock-user').focus();
+    }
+
+    function acknowledgeAct3Warning() {
+      $('#act3-logon-warning').classList.add('hidden');
+      $('#w11-lock').classList.remove('hidden');
+      S.cliLogonWarningChecked = true;
+      saveLabState();
+      refreshGuidanceUI();
     }
 
     function submitClientLogin() {
@@ -3003,6 +3221,14 @@ Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object D
 
       $('#lock-hint-text').style.color = '#a1a1aa';
       $('#w11-lock').classList.add('hidden');
+      if (activityMode === 'act3' && S.act3WallpaperPathSet && S.act3WallpaperStyleSet) {
+        $('#act3-wallpaper-label').textContent = S.act3WallpaperName;
+        $('#act3-wallpaper-label').classList.remove('hidden');
+        if (S.cliUser === 'PARRENO\\Admin1') S.cliWallpaperCheckedAdmin = true;
+        if (S.cliUser === 'PARRENO\\Staff1') S.cliWallpaperCheckedStaff = true;
+      } else {
+        $('#act3-wallpaper-label').classList.add('hidden');
+      }
       updateClientUserUI();
       saveLabState();
       refreshGuidanceUI();
@@ -3157,6 +3383,16 @@ Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object D
               outPre.textContent += 'Updating policy...\n\nComputer Policy update has completed successfully.\nUser Policy update has completed successfully.\n\n';
               if (S.cliUser === 'PARRENO\\Admin1') S.cliGpUpdatedAdmin = true;
               if (S.cliUser === 'PARRENO\\Staff1') S.cliGpUpdatedStaff = true;
+              if (activityMode === 'act3' && S.act3GpoLinked) S.cliGpUpdatedAct3 = true;
+              saveLabState();
+              refreshGuidanceUI();
+            }
+          } else if (low === 'gpresult /r') {
+            if (!S.cliGpUpdatedAct3 || !S.act3GpoLinked) {
+              outPre.textContent += `${UNIFIED_ERROR}\n\n`;
+            } else {
+              outPre.textContent += 'Applied Group Policy Objects\n--------------------------------\n    Act3_Policy\n\nComputer Settings and User Settings reflect Act3_Policy.\n\n';
+              S.cliGpResultChecked = true;
               saveLabState();
               refreshGuidanceUI();
             }
@@ -3169,6 +3405,40 @@ Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object D
 
         box.onclick = () => inp.focus();
         setTimeout(() => inp.focus(), 40);
+      });
+    }
+
+    // Client App: Microsoft Edge IIS verification
+    function openClientBrowser() {
+      createClientWindow('win-cli-edge', 'Microsoft Edge', '620px', '390px', (body, win) => {
+        body.innerHTML = `
+          <div style="display:flex;flex-direction:column;height:100%;background:#f8fafc;color:#0f172a;">
+            <div style="display:flex;gap:8px;padding:8px;border-bottom:1px solid #cbd5e1;">
+              <input id="edge-url" value="http://parreno.com" style="flex:1;border:1px solid #94a3b8;border-radius:5px;padding:7px;font-family:Consolas,monospace;" />
+              <button id="edge-go" class="win-btn primary">Go</button>
+            </div>
+            <div id="edge-page" style="flex:1;padding:24px;overflow:auto;"></div>
+          </div>
+        `;
+        const url = body.querySelector('#edge-url');
+        const page = body.querySelector('#edge-page');
+        const loadPage = () => {
+          const target = url.value.trim().toLowerCase().replace(/\/$/, '');
+          if (!isClientIpReady() || !canClientReachServer() || !S.web) {
+            page.innerHTML = '<h3>Unable to reach this page</h3><p>Verify the client network and IIS service.</p>';
+            return;
+          }
+          if (target !== 'http://parreno.com' && target !== 'http://192.168.54.10') {
+            page.innerHTML = '<h3>Unable to reach this page</h3>';
+            return;
+          }
+          S.cliIisChecked = true;
+          page.innerHTML = '<!DOCTYPE html><div style="font-family:Segoe UI;"><h2>Welcome to parreno.com</h2><p>Act 1 IIS web page loaded successfully.</p><small>Status: 200 OK</small></div>';
+          saveLabState();
+          refreshGuidanceUI();
+        };
+        body.querySelector('#edge-go').onclick = loadPage;
+        url.addEventListener('keydown', (e) => { if (e.key === 'Enter') loadPage(); });
       });
     }
 
@@ -4027,9 +4297,93 @@ Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object D
         }
       ];
 
+      const act3Steps = [
+        {
+          id: 'a3_prereqs',
+          tab: 0,
+          title: 'Server Side: Check Act 3 Prerequisites',
+          desc: 'Verify Web-Server and GPMC, confirm W3SVC is running, and test http://localhost with Invoke-WebRequest.',
+          getTarget: () => ({ sel: '#in', msg: 'Run Get-WindowsFeature Web-Server, GPMC, Get-Service W3SVC, and Invoke-WebRequest http://localhost.' }),
+          done: () => Boolean(S.web && S.gpmc && S.iisChecked)
+        },
+        {
+          id: 'a3_wallpaper',
+          tab: 0,
+          title: 'Server Side: Create SYSVOL Wallpaper',
+          desc: 'Create C:\\wallpaper.ps1, save the script with your custom text, execute it, and verify wallpaper.jpg in SYSVOL.',
+          getTarget: () => {
+            if (document.getElementById('srv-notepad-save')) {
+              return { sel: '#srv-notepad-save', msg: 'Replace "IM Yourname" with your name, then Save the wallpaper script.' };
+            }
+            return { sel: '#in', msg: S.act3WallpaperSaved ? 'Execute .\\wallpaper.ps1, then verify wallpaper.jpg.' : 'Run cd C:\\ and open notepad.exe .\\wallpaper.ps1.' };
+          },
+          done: () => S.act3WallpaperCreated
+        },
+        {
+          id: 'a3_gpo',
+          tab: 0,
+          title: 'Server Side: Create & Link Act3_Policy',
+          desc: 'Create Act3_Policy and link it to DC=parreno,DC=com.',
+          getTarget: () => ({ sel: '#in', msg: 'Run New-GPO -Name "Act3_Policy" followed by New-GPLink -Name "Act3_Policy" -Target "DC=parreno,DC=com".' }),
+          done: () => S.act3Gpo && S.act3GpoLinked
+        },
+        {
+          id: 'a3_wallpaper_gpo',
+          tab: 0,
+          title: 'Server Side: Deploy Wallpaper Registry Policy',
+          desc: 'Set the HKCU Wallpaper UNC path and WallpaperStyle 10, then verify both registry values.',
+          getTarget: () => ({ sel: '#in', msg: 'Set Wallpaper and WallpaperStyle under the Act3_Policy HKCU System key, then run Get-GPRegistryValue.' }),
+          done: () => S.act3WallpaperPathSet && S.act3WallpaperStyleSet
+        },
+        {
+          id: 'a3_logon_gpo',
+          tab: 0,
+          title: 'Server Side: Configure Logon Warning',
+          desc: 'Set !WARNING! and !AUTHORIZED ACCESS ONLY! under HKLM System policy, verify them, and run gpupdate /force.',
+          getTarget: () => ({ sel: '#in', msg: 'Set legalnoticecaption, legalnoticetext, verify HKLM values, and run gpupdate /force.' }),
+          done: () => S.act3LogonCaptionSet && S.act3LogonTextSet && S.act3ServerGpUpdated
+        },
+        {
+          id: 'a3_client',
+          tab: 1,
+          title: 'Client Side: Test IIS & Pull Act3_Policy',
+          desc: 'Open Microsoft Edge and browse http://parreno.com, run gpupdate /force, then run gpresult /r.',
+          getTarget: () => {
+            if (document.getElementById('edge-url')) {
+              return { sel: '#edge-go', msg: 'Enter http://parreno.com and click Go.' };
+            }
+            if (document.getElementById('cli-cmd-input')) {
+              return { sel: '#cli-cmd-input', msg: 'Run gpupdate /force, then gpresult /r.' };
+            }
+            return { sel: '#ico-edge', msg: 'Open Microsoft Edge and test http://parreno.com.' };
+          },
+          done: () => S.cliIisChecked && S.cliGpUpdatedAct3 && S.cliGpResultChecked
+        },
+        {
+          id: 'a3_visual',
+          tab: 1,
+          title: 'Client Side: Verify Logon Banner & Wallpaper',
+          desc: 'Sign out, acknowledge !WARNING!, then verify the custom wallpaper with Admin1 and Staff1.',
+          getTarget: () => {
+            if (!document.getElementById('act3-logon-warning').classList.contains('hidden')) {
+              return { sel: '#act3-logon-warning .lock-submit', msg: 'Read the warning and click OK.' };
+            }
+            if (!S.cliWallpaperCheckedAdmin || !S.cliWallpaperCheckedStaff) {
+              if (!document.getElementById('w11-lock').classList.contains('hidden')) {
+                return { sel: '.lock-submit', msg: 'Sign in as Admin1 or Staff1, then sign out and sign in to the other account.' };
+              }
+              return { sel: '#w11-start-btn', msg: 'Sign out and test both PARRENO\\Admin1 and PARRENO\\Staff1 wallpapers.' };
+            }
+            return { sel: '#act3-wallpaper-label', msg: `Wallpaper verified: ${S.act3WallpaperName}` };
+          },
+          done: () => S.cliLogonWarningChecked && S.cliWallpaperCheckedAdmin && S.cliWallpaperCheckedStaff
+        }
+      ];
+
       if (activityMode === 'act1') return act1Steps;
       if (activityMode === 'act2') return act2Steps;
-      return [...act1Steps, ...act2Steps];
+      if (activityMode === 'act3') return act3Steps;
+      return [...act1Steps, ...act2Steps, ...act3Steps];
     }
 
     function getCurrentMilestone() {
@@ -4064,7 +4418,13 @@ Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object D
 
       const { step, index, total, completedAll } = getCurrentMilestone();
 
-      const modeName = activityMode === 'act1' ? 'ACTIVITY 1' : activityMode === 'act2' ? 'ACTIVITY 2' : 'EXAM PRACTICE';
+      const modeName = activityMode === 'act1'
+        ? 'ACTIVITY 1'
+        : activityMode === 'act2'
+          ? 'ACTIVITY 2'
+          : activityMode === 'act3'
+            ? 'ACTIVITY 3'
+            : 'EXAM PRACTICE';
       $('#obj-track-label').textContent = `${modeName} • OBJECTIVE`;
       $('#obj-step-count').textContent = completedAll ? 'DONE' : `${index + 1} / ${total}`;
       $('#obj-progress-fill').style.width = `${Math.round((index / total) * 100)}%`;

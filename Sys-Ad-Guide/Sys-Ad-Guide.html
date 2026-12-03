@@ -57,7 +57,7 @@
     }
 
     .container-catalog {
-      max-width: 960px;
+      max-width: 1180px;
       width: 100%;
       margin: 0 auto;
     }
@@ -98,12 +98,18 @@
 
     .catalog-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 2rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
       margin: 2.5rem 0;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 960px) {
+      .catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
       .catalog-grid {
         grid-template-columns: 1fr;
       }
@@ -728,19 +734,19 @@
       background: #a1a1aa;
     }
 
- .author-watermark {
-  position: fixed;
-  bottom: 56px;  
-  right: 20px;
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: #111827;
-  opacity: 0.55; 
-  pointer-events: none;
-  user-select: none;
-  z-index: 9999;
-}
+    .author-watermark {
+      position: fixed;
+      bottom: 56px;  
+      right: 20px;
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: #111827;
+      opacity: 0.55; 
+      pointer-events: none;
+      user-select: none;
+      z-index: 9999;
+    }
   </style>
 </head>
 <body>
@@ -856,6 +862,54 @@
           </div>
         </article>
 
+        <!-- CARD 3: SysAd Act 3 -->
+        <article onclick="openGuide('act3', 0)" role="button" tabindex="0"
+                 onkeydown="if(event.key==='Enter'||event.key===' ') openGuide('act3', 0)"
+                 class="clean-card catalog-card">
+          <div>
+            <div class="card-banner-wrap">
+              <svg viewBox="0 0 600 220" class="card-banner-svg" aria-label="Act 3 Graphic">
+                <defs>
+                  <pattern id="fineGrid3" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f4f4f5" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <rect width="600" height="220" fill="url(#fineGrid3)" />
+                <rect x="42" y="54" width="104" height="76" rx="8" fill="#ffffff" stroke="#18181b" stroke-width="1.75"/>
+                <rect x="52" y="64" width="84" height="16" rx="3" fill="#18181b"/>
+                <line x1="60" y1="72" x2="96" y2="72" stroke="#ffffff" stroke-width="1.75" stroke-linecap="round"/>
+                <rect x="52" y="88" width="84" height="32" rx="4" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1.25"/>
+                <circle cx="94" cy="104" r="7" fill="none" stroke="#18181b" stroke-width="1.75"/>
+                <line x1="94" y1="130" x2="94" y2="152" stroke="#18181b" stroke-width="2"/>
+                <line x1="68" y1="152" x2="120" y2="152" stroke="#18181b" stroke-width="2" stroke-linecap="round"/>
+                <line x1="146" y1="110" x2="196" y2="110" stroke="#18181b" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <circle cx="196" cy="110" r="3.5" fill="#18181b"/>
+                <text x="224" y="84" fill="#71717a" font-family="Consolas, monospace" font-size="12" font-weight="600" letter-spacing="1.5">MODULE 03 • IIS &amp; GPO BRANDING</text>
+                <text x="222" y="148" fill="#18181b" font-family="Segoe UI, sans-serif" font-size="68" font-weight="700" letter-spacing="-2">ACT 3</text>
+                <line x1="224" y1="166" x2="465" y2="166" stroke="#e4e4e7" stroke-width="1.5"/>
+              </svg>
+            </div>
+
+            <div class="card-body">
+              <div class="card-meta-row">
+                <span class="card-meta-text">7 Steps • Interactive Slides</span>
+                <span class="status-pill"><span class="status-dot"></span>Ready</span>
+              </div>
+              <h2 class="card-title">SysAd Act 3</h2>
+              <p class="card-desc">
+                IIS web server verification, <code class="inline-code">wallpaper.ps1</code> generator script, GPO desktop wallpaper deployment, and interactive logon warning banner.
+              </p>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <div class="card-cta">
+              <span>Open Lab Guide</span>
+              <span class="cta-arrow">&rarr;</span>
+            </div>
+          </div>
+        </article>
+
       </section>
     </div>
 
@@ -928,7 +982,7 @@
   <div id="copyToast" class="copy-toast hidden">Copied to clipboard</div>
 
   <script>
-    // ==================== COMPLETE LAB MODULES DATA (ACT 1 & ACT 2) ====================
+    // ==================== COMPLETE LAB MODULES DATA (ACT 1, ACT 2 & ACT 3) ====================
     const guidesData = {
       act1: {
         label: "SysAd Act 1",
@@ -1557,6 +1611,245 @@ Get-GPO -All |
             ]
           }
         ]
+      },
+      act3: {
+        label: "SysAd Act 3",
+        dropdownTitle: "All Act 3 Sections",
+        slides: [
+          {
+            id: 1,
+            phase: "Act 3 • Server Side",
+            title: "Check Prerequisites & Existing Act 1 Setup",
+            subtitle: "Confirm Web-Server and GPMC roles, verify IIS service and Act 1 index.html, and test local HTTP response.",
+            sections: [
+              {
+                tag: "[0]",
+                title: "Check Web-Server & GPMC Installation",
+                terminalTitle: "Windows PowerShell",
+                code: 'Get-WindowsFeature Web-Server, GPMC\n\n# If missing, run:\nInstall-WindowsFeature Web-Server, GPMC -IncludeManagementTools',
+                notes: [
+                  "Ensure you are in PowerShell (prompt starts with PS C:\\...; if not, type: powershell).",
+                  "Expected output: Both Web-Server and GPMC show [X] Installed."
+                ]
+              },
+              {
+                tag: "[1]",
+                title: "Check IIS Service & Existing index.html",
+                terminalTitle: "Windows PowerShell",
+                code: 'Get-Service W3SVC\nls C:\\inetpub\\wwwroot\\index.html',
+                notes: [
+                  "Expected output: W3SVC Status is \"Running\" and index.html from Act 1 appears.",
+                  "If W3SVC is Stopped: Start-Service W3SVC",
+                  "If you want to view or edit your Act 1 HTML: notepad.exe C:\\inetpub\\wwwroot\\index.html"
+                ]
+              },
+              {
+                tag: "[2]",
+                title: "Test IIS Locally on Server Core",
+                terminalTitle: "Windows PowerShell",
+                code: 'Invoke-WebRequest http://localhost -UseBasicParsing',
+                notes: [
+                  "Expected output: StatusCode : 200."
+                ]
+              }
+            ]
+          },
+          {
+            id: 2,
+            phase: "Act 3 • Server Side",
+            title: "Create & Run Wallpaper Script (wallpaper.ps1)",
+            subtitle: "Generate the custom \"IM Yourname\" JPEG wallpaper directly inside SYSVOL using a reusable PowerShell script.",
+            sections: [
+              {
+                tag: "[3]",
+                title: "Create & Edit wallpaper.ps1 in Notepad",
+                terminalTitle: "Windows PowerShell",
+                code: 'cd C:\\\nnotepad.exe .\\wallpaper.ps1',
+                secondaryTerminal: {
+                  title: "wallpaper.ps1 (Notepad)",
+                  lang: "powershell",
+                  code: 'Add-Type -AssemblyName System.Drawing\n$bmp = New-Object System.Drawing.Bitmap(1920, 1080)\n$gfx = [System.Drawing.Graphics]::FromImage($bmp)\n$gfx.Clear([System.Drawing.Color]::FromArgb(15, 23, 42))\n$font = New-Object System.Drawing.Font("Segoe UI", 60, [System.Drawing.FontStyle]::Bold)\n$gfx.DrawString("IM Yourname", $font, [System.Drawing.Brushes]::White, 650, 480)\n$bmp.Save("C:\\Windows\\SYSVOL\\sysvol\\parreno.com\\scripts\\wallpaper.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)\n$gfx.Dispose()\n$bmp.Dispose()'
+                },
+                notes: [
+                  "Click \"Yes\" when Notepad asks to create a new file, then paste the script above (keep each line separate).",
+                  "Replace \"IM Yourname\" with your name, then Save (Ctrl + S) and Close Notepad."
+                ]
+              },
+              {
+                tag: "[4]",
+                title: "Execute Wallpaper Script",
+                terminalTitle: "Windows PowerShell",
+                code: 'Set-ExecutionPolicy RemoteSigned -Scope Process -Force\n.\\wallpaper.ps1',
+                notes: [
+                  "Expected output: Runs cleanly with no red error text.",
+                  "If syntax error: Re-open notepad.exe .\\wallpaper.ps1, fix the line shown in the error, Save, and run .\\wallpaper.ps1 again."
+                ]
+              },
+              {
+                tag: "[5]",
+                title: "Verify Generated Wallpaper File",
+                terminalTitle: "Windows PowerShell",
+                code: 'Get-Item C:\\Windows\\SYSVOL\\sysvol\\parreno.com\\scripts\\wallpaper.jpg',
+                notes: [
+                  "Expected output: File exists and Length > 0."
+                ]
+              }
+            ]
+          },
+          {
+            id: 3,
+            phase: "Act 3 • Server Side",
+            title: "Create & Link GPO to Both OUs",
+            subtitle: "Create Act3_Policy and link it to the domain root so it applies automatically to both Admin and Staff OUs.",
+            sections: [
+              {
+                tag: "[6]",
+                title: "Create Act3_Policy & Link to Domain Root",
+                terminalTitle: "Windows PowerShell",
+                code: 'New-GPO -Name "Act3_Policy" | New-GPLink -Target "DC=parreno,DC=com"\n\nGet-GPO -Name "Act3_Policy" # -> Check GPO created',
+                notes: [
+                  "Linking to DC=parreno,DC=com applies this GPO to BOTH Admin OU and Staff OU automatically."
+                ]
+              }
+            ]
+          },
+          {
+            id: 4,
+            phase: "Act 3 • Server Side",
+            title: "Deploy Desktop Wallpaper via GPO (User Config)",
+            subtitle: "Configure User Configuration registry policies to enforce the SYSVOL wallpaper across all domain users.",
+            sections: [
+              {
+                tag: "[7]",
+                title: "Set Wallpaper UNC Path",
+                terminalTitle: "Windows PowerShell",
+                code: 'Set-GPRegistryValue -Name "Act3_Policy" -Key "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" -ValueName "Wallpaper" -Type String -Value "\\\\parreno.com\\SYSVOL\\parreno.com\\scripts\\wallpaper.jpg"'
+              },
+              {
+                tag: "[8]",
+                title: "Set Wallpaper Style to Fill",
+                terminalTitle: "Windows PowerShell",
+                code: 'Set-GPRegistryValue -Name "Act3_Policy" -Key "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" -ValueName "WallpaperStyle" -Type String -Value "10"'
+              },
+              {
+                tag: "[9]",
+                title: "Verify Wallpaper Registry Policies",
+                terminalTitle: "Windows PowerShell",
+                code: 'Get-GPRegistryValue -Name "Act3_Policy" -Key "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"',
+                notes: [
+                  "Confirm both Wallpaper (UNC path) and WallpaperStyle (10) are listed."
+                ]
+              }
+            ]
+          },
+          {
+            id: 5,
+            phase: "Act 3 • Server Side",
+            title: "Configure Interactive Logon Message via GPO (Computer Config)",
+            subtitle: "Set the pre-logon security warning banner title and text on all domain computers.",
+            sections: [
+              {
+                tag: "[10]",
+                title: "Set Logon Message Title",
+                terminalTitle: "Windows PowerShell",
+                code: 'Set-GPRegistryValue -Name "Act3_Policy" -Key "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" -ValueName "legalnoticecaption" -Type String -Value "!WARNING!"'
+              },
+              {
+                tag: "[11]",
+                title: "Set Logon Message Body",
+                terminalTitle: "Windows PowerShell",
+                code: 'Set-GPRegistryValue -Name "Act3_Policy" -Key "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" -ValueName "legalnoticetext" -Type String -Value "!AUTHORIZED ACCESS ONLY!"'
+              },
+              {
+                tag: "[12]",
+                title: "Verify Logon Message Registry Policies",
+                terminalTitle: "Windows PowerShell",
+                code: 'Get-GPRegistryValue -Name "Act3_Policy" -Key "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"'
+              },
+              {
+                tag: "[13]",
+                title: "Force Policy Update on Server",
+                terminalTitle: "Windows PowerShell",
+                code: 'gpupdate /force',
+                notes: [
+                  "Expected output: Computer Policy & User Policy update completed successfully."
+                ]
+              }
+            ]
+          },
+          {
+            id: 6,
+            phase: "Act 3 • Client Side",
+            title: "Test IIS Web Server & Pull Group Policies",
+            subtitle: "Browse the Act 1 IIS site from the client machine and pull the new GPO settings.",
+            sections: [
+              {
+                tag: "[1]",
+                title: "Test IIS Web Server from Client Browser",
+                terminalTitle: "Client Web Browser (Edge / Chrome)",
+                code: 'http://parreno.com',
+                notes: [
+                  "Go to your Client Machine (logged in as Admin1 or Staff1), open a browser, and enter http://parreno.com (or http://192.168.54.10).",
+                  "Expected output: Your index.html page from Act 1 loads on screen.",
+                  "If failed: Go back to Server CLI and run: Enable-NetFirewallRule -DisplayName \"World Wide Web Services (HTTP Traffic-In)\""
+                ]
+              },
+              {
+                tag: "[2]",
+                title: "Force Group Policy Update on Client",
+                terminalTitle: "Command Prompt (Client)",
+                code: 'gpupdate /force',
+                notes: [
+                  "Expected output: Computer Policy & User Policy update completed successfully."
+                ]
+              },
+              {
+                tag: "[3]",
+                title: "Check Applied Group Policy Objects",
+                terminalTitle: "Command Prompt (Client)",
+                code: 'gpresult /r',
+                notes: [
+                  "Expected output: \"Act3_Policy\" appears under Applied Group Policy Objects in both Computer and User sections."
+                ]
+              }
+            ]
+          },
+          {
+            id: 7,
+            phase: "Act 3 • Client Side",
+            title: "Final Output Check — Client Login & Visual Verification",
+            subtitle: "Sign out and test domain sign-in across both OUs to confirm the logon warning, wallpaper, and IIS page.",
+            sections: [
+              {
+                tag: "[4]",
+                title: "Verify Interactive Logon Warning Popup",
+                notes: [
+                  "Restart the Client PC (or Sign Out / Press Win + L).",
+                  "On the login screen before entering a password, verify the popup displays Title \"!WARNING!\" and Message \"!AUTHORIZED ACCESS ONLY!\" → Click OK."
+                ]
+              },
+              {
+                tag: "[5]",
+                title: "Verify Desktop Wallpaper Across Both OUs",
+                notes: [
+                  "Sign in with Admin1 (Admin OU) → Confirm the desktop wallpaper displays \"IM Yourname\".",
+                  "Sign out and sign in with Staff1 (Staff OU) → Confirm the desktop wallpaper also displays \"IM Yourname\"."
+                ]
+              },
+              {
+                tag: "[6]",
+                title: "Final Output Check (Client Login & Visual Verification)",
+                notes: [
+                  "Restart the Client PC (or Sign Out completely) and log in using your Domain Account (Admin1@parreno.com or Staff1@parreno.com):",
+                  "• Check 1 (Logon Message): Before the password prompt appears, verify the popup displays Title !WARNING! and Body !AUTHORIZED ACCESS ONLY! → Click OK.",
+                  "• Check 2 (Desktop Wallpaper): Once logged in to the desktop, verify the background automatically shows the \"IM Yourname\" wallpaper.",
+                  "• Check 3 (IIS Web Page): Open a browser and go to http://parreno.com (or http://192.168.54.10) → Confirm your Act 1 index.html page loads.",
+                  "Expected Final Result: Logon warning appears before sign-in, custom wallpaper is set for both Admin1 and Staff1, and the IIS web page loads properly."
+                ]
+              }
+            ]
+          }
+        ]
       }
     };
 
@@ -1627,7 +1920,7 @@ Get-GPO -All |
         }
       }
 
-      const tokenRegex = /("(?:`"|[^"])*"|'(?:''|[^'])*'|\$[A-Za-z_][A-Za-z0-9_]*|\b(?:New-LocalUser|ConvertTo-SecureString|Add-LocalGroupMember|Get-LocalUser|Get-LocalGroupMember|Install-WindowsFeature|Install-ADDSForest|New-SmbShare|Get-SmbShare|Invoke-WebRequest|Get-ADDomain|Get-Module|New-ADOrganizationalUnit|Get-ADOrganizationalUnit|New-ADUser|Set-ADAccountPassword|Set-ADUser|Get-ADUser|New-GPO|New-GPLink|Get-GPO|Get-GPInheritance|Set-ADObject|New-Item|Out-Null|Set-Content|Where-Object|Select-Object|foreach|Read-Host|mkdir|takeown|icacls|gpupdate|powershell|Net|cd|ls|notepad\.exe|ping|sysdm\.cpl)\b|(?:^|\s)(-[A-Za-z][A-Za-z0-9-]*|--%)|\b\d{1,3}(?:\.\d{1,3}){3}\b)/gi;
+      const tokenRegex = /("(?:`"|[^"])*"|'(?:''|[^'])*'|\$[A-Za-z_][A-Za-z0-9_]*|\b(?:New-LocalUser|ConvertTo-SecureString|Add-LocalGroupMember|Get-LocalUser|Get-LocalGroupMember|Install-WindowsFeature|Get-WindowsFeature|Install-ADDSForest|New-SmbShare|Get-SmbShare|Invoke-WebRequest|Get-Service|Start-Service|Get-Item|Get-ADDomain|Get-Module|New-ADOrganizationalUnit|Get-ADOrganizationalUnit|New-ADUser|Set-ADAccountPassword|Set-ADUser|Get-ADUser|New-GPO|New-GPLink|Get-GPO|Get-GPInheritance|Set-GPRegistryValue|Get-GPRegistryValue|Set-ADObject|New-Item|New-Object|Add-Type|Out-Null|Set-Content|Set-ExecutionPolicy|Enable-NetFirewallRule|Where-Object|Select-Object|foreach|Read-Host|mkdir|takeown|icacls|gpupdate|gpresult|powershell|Net|cd|ls|notepad\.exe|ping|sysdm\.cpl)\b|(?:^|\s)(-[A-Za-z][A-Za-z0-9-]*|--%)|\b\d{1,3}(?:\.\d{1,3}){3}\b)/gi;
 
       let result = '';
       let lastIndex = 0;
