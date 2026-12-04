@@ -1488,10 +1488,10 @@
           <div>
             <div class="tile-top-row">
               <span class="tile-code mono">FULL FLOW</span>
-              <span class="tile-count">17 Milestones</span>
+              <span class="tile-count">24 Milestones</span>
             </div>
             <h2 class="tile-name">Mixed (Exam Practice)</h2>
-            <p class="tile-desc">Complete end-to-end practical exam flow combining Activity 1 from a fresh server straight through Activity 2 GPO deployment and verification.</p>
+            <p class="tile-desc">Complete end-to-end practical exam flow combining Activity 1 setup, Activity 2 GPO and share deployment, and Activity 3 wallpaper and logon-banner configuration.</p>
           </div>
           <div class="tile-action">
             <span>Start Exam Practice</span>
@@ -2721,84 +2721,55 @@ $bmp.Dispose()`;
           });
           return;
         }
-        if (targetFile === '~\\setup-gpo.ps1' || targetFile.toLowerCase().endsWith('setup-gpo.ps1')) {
+        if (targetFile === '.\\setup-gpo.ps1' || targetFile.toLowerCase() === 'c:\\setup-gpo.ps1') {
+          if (targetFile === '.\\setup-gpo.ps1' && curDir.toLowerCase() !== 'c:\\') return psOut(UNIFIED_ERROR);
           if (S.gpos.length < 4) return psOut(UNIFIED_ERROR);
           const templateScript = S.gpoScriptContent || `$sysvol = "\\\\parreno.com\\SYSVOL\\parreno.com\\Policies"
+$scriptCse = "[{42B5FAAE-6536-11D2-AE5A-0000F87571E3}{40B66650-4972-11D1-A7CA-0000F87571E3}]"
 
-# --- 1. CONFIGURE DRIVE MAPS (Admin-DriveMap & Staff-DriveMap) ---
-$driveCse = "[{00000000-0000-0000-0000-000000000000}{2EA1A81B-48E5-45E9-8BB7-A6E3AC170006}][{5794DAFD-BE60-433F-88A2-1A31939AC01F}{2EA1A81B-48E5-45E9-8BB7-A6E3AC170006}]"
+$lines = @(
+    'net use Z: /delete /y 2>$null',
+    'net use Z: "\\\\192.168.54.10\\Department$" /persistent:yes',
+    '$u = $env:USERNAME',
+    'Set-ItemProperty "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders" -Name "Personal" -Value "\\\\192.168.54.10\\Redirected$\\$u\\Documents"',
+    'Set-ItemProperty "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders" -Name "Desktop"  -Value "\\\\192.168.54.10\\Redirected$\\$u\\Desktop"'
+)
+$logonPs1 = $lines -join "\`r\`n"
 
+# 1. Configure DriveMap GPOs to map Z: and redirect Desktop/Documents at logon
 foreach ($name in @("Admin-DriveMap", "Staff-DriveMap")) {
     $gpo  = Get-GPO -Name $name
     $guid = $gpo.Id.ToString("B").ToUpper()
     $path = "$sysvol\\$guid"
+    $ver  = ($gpo.User.DSVersion + 1) * 65536
 
-    New-Item -Path "$path\\User\\Preferences\\Drives" -ItemType Directory -Force | Out-Null
+    Remove-Item "$path\\User\\Preferences" -Recurse -Force -ErrorAction SilentlyContinue
+    New-Item -Path "$path\\User\\Scripts\\Logon" -ItemType Directory -Force | Out-Null
 
-    $xml = @"
-<?xml version="1.0" encoding="utf-8"?>
-<Drives clsid="{8FDDCC1A-0C3C-43cd-A6B4-71A6DF20DA8C}">
-  <Drive
-    clsid="{935D1B74-9CB8-4e3c-9914-7DD559B7A417}"
-    name="Z:"
-    status="Z:"
-    image="2"
-    changed="2026-12-03 12:00:00"
-    uid="$([guid]::NewGuid().ToString('B').ToUpper())">
-    <Properties
-      action="U"
-      thisDrive="NOCHANGE"
-      allDrives="NOCHANGE"
-      userName=""
-      path="\\\\192.168.54.10\\Department$"
-      label="Department"
-      persistent="1"
-      useLetter="1"
-      letter="Z" />
-  </Drive>
-</Drives>
-"@
+    [System.IO.File]::WriteAllText("$path\\User\\Scripts\\Logon\\map-and-redir.ps1", $logonPs1, [System.Text.UTF8Encoding]::new($false))
+    [System.IO.File]::WriteAllText("$path\\User\\Scripts\\psscripts.ini", "[Logon]\`r\`n0CmdLine=map-and-redir.ps1\`r\`n0Parameters=", [System.Text.Encoding]::Unicode)
 
-    [System.IO.File]::WriteAllText("$path\\User\\Preferences\\Drives\\Drives.xml", $xml)
-    Set-ADObject -Identity "CN=$guid,CN=Policies,CN=System,DC=parreno,DC=com" -Replace @{gPCUserExtensionNames = $driveCse; versionNumber = 65536}
-    "[General]\`r\`nVersion=65536\`r\`ndisplayName=New Group Policy Object" | Set-Content "$path\\GPT.INI" -Encoding ASCII
+    Set-ADObject -Identity "CN=$guid,CN=Policies,CN=System,DC=parreno,DC=com" -Replace @{gPCUserExtensionNames = $scriptCse; versionNumber = $ver}
+    "[General]\`r\`nVersion=$ver\`r\`ndisplayName=$name" | Set-Content "$path\\GPT.INI" -Encoding ASCII
 }
 
-# --- 2. CONFIGURE FOLDER REDIRECTION (Admin-FolderRedirection & Staff-FolderRedirection) ---
-$frCse = "[{25537BA6-77A8-11D2-9B6C-0000F8080861}{88E729D6-BDC1-11D1-BD2A-00C04FB9603F}]"
-$fdeploy = @"
-[FolderStatus]
-Version=1
-Documents=1
-Desktop=1
-
-[Documents]
-Mode=1
-Flags=34321
-Default=\\\\192.168.54.10\\Redirected$\\%USERNAME%\\Documents
-
-[Desktop]
-Mode=1
-Flags=34321
-Default=\\\\192.168.54.10\\Redirected$\\%USERNAME%\\Desktop
-"@
-
+# 2. Clean up old FolderRedirection GPO payloads so they never throw Event 511 warnings
 foreach ($name in @("Admin-FolderRedirection", "Staff-FolderRedirection")) {
     $gpo  = Get-GPO -Name $name
     $guid = $gpo.Id.ToString("B").ToUpper()
     $path = "$sysvol\\$guid"
+    $ver  = ($gpo.User.DSVersion + 1) * 65536
 
-    New-Item -Path "$path\\User\\Documents & Settings" -ItemType Directory -Force | Out-Null
-    [System.IO.File]::WriteAllText("$path\\User\\Documents & Settings\\fdeploy.ini", $fdeploy, [System.Text.Encoding]::Unicode)
-    Set-ADObject -Identity "CN=$guid,CN=Policies,CN=System,DC=parreno,DC=com" -Replace @{gPCUserExtensionNames = $frCse; versionNumber = 65536}
-    "[General]\`r\`nVersion=65536\`r\`ndisplayName=New Group Policy Object" | Set-Content "$path\\GPT.INI" -Encoding ASCII
+    Remove-Item "$path\\User\\Documents & Settings" -Recurse -Force -ErrorAction SilentlyContinue
+    Set-ADObject -Identity "CN=$guid,CN=Policies,CN=System,DC=parreno,DC=com" -Clear gPCUserExtensionNames -Replace @{versionNumber = $ver}
+    "[General]\`r\`nVersion=$ver\`r\`ndisplayName=$name" | Set-Content "$path\\GPT.INI" -Encoding ASCII
 }
 
 Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object DisplayName, @{N="UserVersion";E={$_.User.DSVersion}}`;
-          openServerNotepad('C:\\Users\\Administrator\\setup-gpo.ps1', templateScript, (savedText) => {
+          openServerNotepad('C:\\setup-gpo.ps1', templateScript, (savedText) => {
             S.gpoScriptSaved = true;
             S.gpoScriptContent = savedText;
-            psOut('Saved C:\\Users\\Administrator\\setup-gpo.ps1.');
+            psOut('Saved C:\\setup-gpo.ps1.');
           });
           return;
         }
@@ -4230,12 +4201,12 @@ Get-GPO -All | Where-Object DisplayName -Match "Admin-|Staff-" | Select-Object D
           id: 'a2_gpo_script',
           tab: 0,
           title: 'Server Side: Configure GPOs via setup-gpo.ps1',
-          desc: 'Open notepad.exe ~\\setup-gpo.ps1, save the GPO script, and run it with powershell -ExecutionPolicy Bypass -File ~\\setup-gpo.ps1.',
+          desc: 'Run cd C:\\, open .\\setup-gpo.ps1 in Notepad, save the GPO script, then run powershell -ExecutionPolicy Bypass -File C:\\setup-gpo.ps1.',
           getTarget: () => {
             if (document.getElementById('srv-notepad-save')) {
               return { sel: '#srv-notepad-save', msg: 'Review the script and click Save (Ctrl+S).' };
             }
-            return { sel: '#in', msg: S.gpoScriptSaved ? 'Execute ~\\setup-gpo.ps1 in PowerShell.' : 'Open notepad.exe ~\\setup-gpo.ps1 to save the GPO script.' };
+            return { sel: '#in', msg: S.gpoScriptSaved ? 'Run powershell -ExecutionPolicy Bypass -File C:\\setup-gpo.ps1.' : 'Run cd C:\\, then notepad.exe .\\setup-gpo.ps1 to create the script.' };
           },
           done: () => S.gpoConfigured === true
         },
